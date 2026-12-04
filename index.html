@@ -1,0 +1,2754 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="2026家計簿" />
+  <meta name="theme-color" content="#A66E43" />
+  <title>2026年 セキュア家計簿（完全版）</title>
+  <style>
+    :root {
+      --terra: #A66E43;
+      --terra-light: #BC8458;
+      --terra-dark: #865530;
+      --peach: #FCD0BA;
+      --peach-soft: #FDE7DC;
+      --cream: #FFF9F5;
+      --bg: #FAF5F0;
+      --card: #FFFFFF;
+      --border: #E8DCD3;
+      --border-strong: #D6C3B5;
+      --text: #2D231E;
+      --muted: #786B63;
+      --green: #16794B;
+      --green-bg: #E7F6EE;
+      --red: #C83232;
+      --red-bg: #FDECEC;
+      --amber: #B45309;
+      --amber-bg: #FEF3C7;
+      --radius: 14px;
+      --shadow: 0 2px 6px rgba(45, 35, 30, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-muted { color: var(--muted); }
+    .text-terra { color: var(--terra-dark); }
+
+    /* iPhone自動ズーム防止 */
+    input, select, textarea, button {
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    /* ==================== ヘッダー ==================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 249, 245, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 10px 12px 8px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--terra-light), var(--terra));
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 5px rgba(166, 110, 67, 0.28);
+    }
+
+    .header-title-wrap {
+      min-width: 0;
+    }
+
+    .header-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .save-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: none;
+      border-radius: 99px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .save-badge.ok {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .save-badge.warn {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .lock-btn {
+      min-height: 40px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--terra-dark);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .month-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      margin-top: 8px;
+      padding-bottom: 2px;
+    }
+    .month-scroll::-webkit-scrollbar { display: none; }
+
+    .month-pill {
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 0 13px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .month-pill.active {
+      background: var(--terra);
+      border-color: var(--terra);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(166, 110, 67, 0.3);
+    }
+    .month-pill.has-data:not(.active) {
+      background: var(--peach-soft);
+      border-color: var(--peach);
+      color: var(--terra-dark);
+    }
+
+    /* ==================== メインコンテナ ==================== */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px 12px 24px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ==================== カード ==================== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .card-head {
+      background: linear-gradient(180deg, var(--terra-light), var(--terra));
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-head h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      background: var(--peach);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-body {
+      padding: 13px;
+    }
+
+    /* ==================== ボタン・入力 ==================== */
+    .btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 11px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--terra); color: #fff; }
+    .btn-soft { background: var(--peach-soft); color: var(--terra-dark); border: 1px solid var(--peach); }
+    .btn-outline { background: var(--card); color: var(--text); border: 1px solid var(--border-strong); }
+    .btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid rgba(200, 50, 50, 0.25); }
+    .btn-sm { min-height: 36px; padding: 0 11px; font-size: 12.5px; border-radius: 9px; }
+    .btn-head {
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-block { width: 100%; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--cream);
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--terra);
+      background: #fff;
+    }
+    .textarea {
+      min-height: 115px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .inline-text {
+      width: 100%;
+      min-width: 0;
+      min-height: 38px;
+      border: none;
+      border-bottom: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+      padding: 4px 2px;
+      outline: none;
+    }
+    .inline-text:focus {
+      border-bottom-color: var(--terra);
+      background: var(--cream);
+    }
+
+    .inline-amt {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--cream);
+      color: var(--text);
+      font-weight: 700;
+      text-align: right;
+      padding: 4px 8px;
+      outline: none;
+    }
+    .inline-amt:focus {
+      border-color: var(--terra);
+      background: #fff;
+    }
+
+    .del-icon {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .del-icon:active { background: var(--red-bg); color: var(--red); }
+
+    .add-line-wrap {
+      padding: 9px 12px;
+      background: var(--cream);
+      border-top: 1px dashed var(--border);
+    }
+    .add-line-btn {
+      width: 100%;
+      min-height: 40px;
+      border: 1px dashed var(--terra);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--terra-dark);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ==================== 収支サマリー ==================== */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: var(--border);
+    }
+    .summary-cell {
+      background: #fff;
+      padding: 10px 12px;
+    }
+    .summary-cell.highlight {
+      background: var(--cream);
+      grid-column: span 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .s-label { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .s-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
+
+    /* ==================== テーブル行 ==================== */
+    .row-2col {
+      display: grid;
+      grid-template-columns: 1fr 122px 34px;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .row-var {
+      display: grid;
+      grid-template-columns: 1.1fr 0.92fr 0.9fr 0.9fr 34px;
+      align-items: center;
+      gap: 5px;
+    }
+    .var-block {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .total-bar {
+      background: var(--peach-soft);
+      border-top: 2px solid rgba(166, 110, 67, 0.35);
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 14.5px;
+    }
+
+    .prog-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .prog-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.25s;
+    }
+
+    /* ==================== セグメントタブ・チップ ==================== */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: var(--peach-soft);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--peach);
+    }
+    .seg-btn {
+      min-height: 40px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--terra-dark);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: #fff;
+      color: var(--terra);
+      box-shadow: var(--shadow);
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .cat-chip {
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: 99px;
+      border: 1px solid var(--border-strong);
+      background: var(--cream);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cat-chip.active {
+      background: var(--terra);
+      border-color: var(--terra);
+      color: #fff;
+    }
+
+    .big-amt-input {
+      width: 100%;
+      min-height: 56px;
+      font-size: 26px;
+      font-weight: 800;
+      text-align: right;
+      padding: 8px 14px;
+      border: 2px solid var(--terra-light);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    /* ==================== カメラ・プレビュー ==================== */
+    .cam-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .cam-card {
+      min-height: 92px;
+      border: 2px dashed var(--terra-light);
+      border-radius: 13px;
+      background: var(--cream);
+      color: var(--terra-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 12px 8px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .cam-card small {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .img-preview-wrap {
+      max-height: 260px;
+      overflow: auto;
+      border-radius: 10px;
+      background: #1C1816;
+      text-align: center;
+    }
+    .img-preview-wrap img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* ==================== 取込確認リスト ==================== */
+    .stg-card {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stg-card.dup {
+      border-color: #F59E0B;
+      background: #FFFBEB;
+    }
+    .stg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-peach { background: var(--peach-soft); color: var(--terra-dark); }
+    .badge-gray { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+
+    /* ==================== 年間グラフ（Pure CSS） ==================== */
+    .bar-chart {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(36px, 1fr));
+      gap: 6px;
+      align-items: end;
+      height: 170px;
+      padding-top: 14px;
+      overflow-x: auto;
+    }
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      cursor: pointer;
+    }
+    .bar-pair {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 132px;
+      width: 100%;
+      justify-content: center;
+    }
+    .bar-inc {
+      width: 10px;
+      background: var(--terra);
+      border-radius: 3px 3px 0 0;
+      min-height: 2px;
+    }
+    .bar-exp {
+      width: 10px;
+      background: var(--peach);
+      border: 1px solid var(--terra-light);
+      border-radius: 3px 3px 0 0;
+      min-height: 2px;
+    }
+    .bar-lbl {
+      font-size: 11px;
+      margin-top: 5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .bar-col.active .bar-lbl { color: var(--terra); }
+
+    /* ==================== トグルスイッチ ==================== */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .switch-row:last-child { border-bottom: none; }
+    .switch {
+      position: relative;
+      width: 50px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #D5C8BF;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--green); }
+    .switch input:checked + .slider:before { transform: translateX(22px); }
+
+    /* ==================== 下部タブバー ==================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .bottom-nav-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .nav-item {
+      min-height: 58px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-item.active { color: var(--terra); }
+
+    /* ==================== ロック画面・モーダル・トースト ==================== */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--cream);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .pin-dots {
+      display: flex;
+      gap: 16px;
+      margin: 20px 0 24px;
+    }
+    .pin-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid var(--terra);
+      background: transparent;
+    }
+    .pin-dot.filled { background: var(--terra); }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 76px);
+      gap: 12px;
+    }
+    .key-btn {
+      height: 62px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    .key-btn:active { background: var(--peach-soft); }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(45, 35, 30, 0.55);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      background: var(--text);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      max-width: 92vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 4桁パスコードロック画面 ==================== -->
+  <div id="lock-screen" class="lock-screen hidden">
+    <div style="font-size:34px;margin-bottom:6px;">🔒</div>
+    <h2 style="margin:0;font-size:18px;">2026年 家計簿ロック中</h2>
+    <p id="lock-msg" style="margin:6px 0 0;font-size:13px;color:var(--muted);">4桁のパスコードを入力してください</p>
+    <div class="pin-dots" id="lock-dots">
+      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+    </div>
+    <div class="keypad">
+      <button type="button" class="key-btn" onclick="pressPin('1')">1</button>
+      <button type="button" class="key-btn" onclick="pressPin('2')">2</button>
+      <button type="button" class="key-btn" onclick="pressPin('3')">3</button>
+      <button type="button" class="key-btn" onclick="pressPin('4')">4</button>
+      <button type="button" class="key-btn" onclick="pressPin('5')">5</button>
+      <button type="button" class="key-btn" onclick="pressPin('6')">6</button>
+      <button type="button" class="key-btn" onclick="pressPin('7')">7</button>
+      <button type="button" class="key-btn" onclick="pressPin('8')">8</button>
+      <button type="button" class="key-btn" onclick="pressPin('9')">9</button>
+      <button type="button" class="key-btn" style="font-size:13px;color:var(--muted);" onclick="clearPin()">クリア</button>
+      <button type="button" class="key-btn" onclick="pressPin('0')">0</button>
+      <button type="button" class="key-btn" style="font-size:18px;" onclick="backPin()">⌫</button>
+    </div>
+  </div>
+
+  <!-- ==================== ヘッダー ==================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="brand-badge">2026</div>
+          <div class="header-title-wrap">
+            <h1 class="header-title">セキュア家計簿</h1>
+            <div class="status-row">
+              <button type="button" id="save-badge" class="save-badge ok" onclick="openStorageInfoModal()">
+                ✓ 確認中...
+              </button>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="header-lock-btn" class="lock-btn hidden" onclick="lockNow(false)">
+          🔒 ロック
+        </button>
+      </div>
+      <div id="month-scroll" class="month-scroll"></div>
+    </div>
+  </header>
+
+  <!-- ==================== メイン ==================== -->
+  <main class="container">
+
+    <!-- ==================== TAB 1: 収支表 ==================== -->
+    <section id="tab-sheet" class="stack">
+
+      <!-- 月間収支サマリー -->
+      <div class="card">
+        <div class="card-head">
+          <h2 id="summary-title">2026年12月 収支サマリー</h2>
+          <button type="button" class="btn-head" onclick="openCopyPrevModal()">前月からコピー</button>
+        </div>
+        <div class="summary-grid tabular">
+          <div class="summary-cell">
+            <div class="s-label">収入合計</div>
+            <div id="sum-income" class="s-val">¥0</div>
+          </div>
+          <div class="summary-cell">
+            <div class="s-label">支出合計</div>
+            <div id="sum-expense" class="s-val">¥0</div>
+          </div>
+          <div class="summary-cell">
+            <div class="s-label">固定費合計</div>
+            <div id="sum-fixed" class="s-val">¥0</div>
+          </div>
+          <div class="summary-cell">
+            <div class="s-label">変動費合計</div>
+            <div id="sum-variable" class="s-val">¥0</div>
+          </div>
+          <div class="summary-cell highlight">
+            <div>
+              <div class="s-label">今月の収支（収入 − 支出）</div>
+              <div id="sum-balance" class="s-val" style="font-size:20px;">¥0</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="s-label">貯蓄率</div>
+              <div id="sum-rate" class="s-val text-terra">0.0%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 収入テーブル -->
+      <div class="card">
+        <div class="card-head">
+          <h2>収入</h2>
+          <span style="font-size:11.5px;opacity:0.9;">タップで直接編集</span>
+        </div>
+        <div class="card-sub" style="display:grid;grid-template-columns:1fr 122px 34px;gap:6px;">
+          <div>項目</div><div style="text-align:right;">金額</div><div></div>
+        </div>
+        <div id="income-rows"></div>
+        <div class="add-line-wrap">
+          <button type="button" class="add-line-btn" onclick="openAddItemModal('income')">＋ 収入項目を追加</button>
+        </div>
+        <div class="total-bar tabular">
+          <span>収入合計</span>
+          <span id="income-total">¥0</span>
+        </div>
+      </div>
+
+      <!-- 固定費テーブル -->
+      <div class="card">
+        <div class="card-head">
+          <h2>固定費</h2>
+          <span id="carry-hint" style="font-size:11.5px;opacity:0.9;">翌月へ自動引き継ぎON</span>
+        </div>
+        <div class="card-sub" style="display:grid;grid-template-columns:1fr 122px 34px;gap:6px;">
+          <div>項目</div><div style="text-align:right;">金額</div><div></div>
+        </div>
+        <div id="fixed-rows"></div>
+        <div class="add-line-wrap">
+          <button type="button" class="add-line-btn" onclick="openAddItemModal('fixed')">＋ 固定費項目を追加</button>
+        </div>
+        <div class="total-bar tabular">
+          <span>固定費合計</span>
+          <span id="fixed-total">¥0</span>
+        </div>
+      </div>
+
+      <!-- 変動費テーブル -->
+      <div class="card">
+        <div class="card-head">
+          <h2>変動費（予算・金額・差額）</h2>
+          <button type="button" class="btn-head" onclick="switchTab('input')">＋ 支出入力</button>
+        </div>
+        <div class="card-sub row-var" style="padding:7px 10px;">
+          <div>項目</div>
+          <div style="text-align:right;">予算</div>
+          <div style="text-align:right;">金額</div>
+          <div style="text-align:right;">差額</div>
+          <div></div>
+        </div>
+        <div id="variable-rows"></div>
+        <div class="add-line-wrap">
+          <button type="button" class="add-line-btn" onclick="openAddItemModal('variable')">＋ 変動費項目を追加</button>
+        </div>
+        <div class="total-bar row-var tabular" style="font-size:13px;">
+          <div>合計</div>
+          <div id="var-budget-total" style="text-align:right;">¥0</div>
+          <div id="var-actual-total" style="text-align:right;">¥0</div>
+          <div id="var-diff-total" style="text-align:right;">¥0</div>
+          <div></div>
+        </div>
+      </div>
+
+      <!-- 当月の支出明細リスト -->
+      <div class="card">
+        <div class="card-head">
+          <h2 id="sheet-tx-title">2026年12月の支出明細</h2>
+          <span id="sheet-tx-count" style="font-size:12px;font-weight:700;">0件</span>
+        </div>
+        <div class="card-body" style="padding:10px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:1.2fr 1fr;gap:8px;">
+          <input id="tx-search" type="text" class="input" style="min-height:38px;" placeholder="店名・メモ検索..." oninput="renderTxList()" />
+          <select id="tx-filter-cat" class="select" style="min-height:38px;" onchange="renderTxList()">
+            <option value="ALL">費目：すべて</option>
+          </select>
+        </div>
+        <div id="tx-list"></div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 2: 入力・取込 ==================== -->
+    <section id="tab-input" class="stack hidden">
+
+      <div class="seg-tabs">
+        <button type="button" id="seg-quick" class="seg-btn active" onclick="setInputMode('quick')">カンタン手入力</button>
+        <button type="button" id="seg-text" class="seg-btn" onclick="setInputMode('text')">テキスト一括</button>
+        <button type="button" id="seg-cam" class="seg-btn" onclick="setInputMode('cam')">カメラ・画像</button>
+      </div>
+
+      <!-- モード1: カンタン手入力 -->
+      <div id="panel-quick" class="card">
+        <div class="card-head">
+          <h2>カンタン手入力（最速登録）</h2>
+          <span class="badge badge-green" style="background:rgba(255,255,255,0.22);color:#fff;">通信ゼロ</span>
+        </div>
+        <form onsubmit="submitQuickTx(event)" class="card-body stack" style="gap:12px;">
+          <div>
+            <label style="font-size:12px;font-weight:700;color:var(--muted);">金額（円）</label>
+            <input id="q-amount" type="text" inputmode="numeric" class="big-amt-input tabular" placeholder="0" required />
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:6px;">費目を1タップ選択</label>
+            <div id="q-cat-chips" class="chip-wrap"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <label style="font-size:12px;font-weight:700;color:var(--muted);">日付</label>
+              <input id="q-date" type="date" class="input" required />
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:700;color:var(--muted);">区分</label>
+              <select id="q-kind" class="select" onchange="renderQuickCatChips()">
+                <option value="variable">変動費</option>
+                <option value="fixed">固定費</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:12px;font-weight:700;color:var(--muted);">店名・メモ（任意）</label>
+            <input id="q-memo" type="text" class="input" placeholder="例：スーパー、ドラッグストアなど" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">支出を登録する</button>
+        </form>
+      </div>
+
+      <!-- モード2: テキスト一括取込 -->
+      <div id="panel-text" class="stack hidden">
+        <div class="card">
+          <div class="card-head">
+            <h2>テキスト一括取込（通信ゼロ）</h2>
+            <div style="display:flex;gap:5px;">
+              <button type="button" class="btn-head" onclick="fillSampleCredit()">クレカ例</button>
+              <button type="button" class="btn-head" onclick="fillSampleReceipt()">レシート例</button>
+            </div>
+          </div>
+          <div class="card-body stack" style="gap:10px;">
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">
+              <span class="badge badge-green">✓ カード番号自動マスク</span>
+              <span class="badge badge-green">✓ 重複自動検知</span>
+              <span class="badge badge-green">✓ クレカ/レシート自動判別</span>
+            </div>
+            <p style="margin:0;font-size:12px;color:var(--muted);">
+              iPhone写真アプリの「テキスト認識表示」でコピーしたクレカ利用明細やレシートの文字をそのまま貼り付けてください。
+            </p>
+            <textarea id="bulk-text" class="textarea" placeholder="例：&#10;2026/12/01 ライフ 3,480円&#10;2026/12/02 ドコモ携帯 8,920円"></textarea>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-primary" style="flex:1;" onclick="parseBulkText()">解析して確認リストへ</button>
+              <button type="button" class="btn btn-outline" onclick="document.getElementById('bulk-text').value=''">クリア</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- モード3: カメラ・スクショ -->
+      <div id="panel-cam" class="stack hidden">
+        <div class="card">
+          <div class="card-head">
+            <h2>カメラ撮影・スクショ読込</h2>
+            <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">常時権限不要</span>
+          </div>
+          <div class="card-body stack" style="gap:10px;">
+            <div class="cam-grid">
+              <label class="cam-card" for="cam-input">
+                <span style="font-size:24px;">📷</span>
+                <span>背面カメラで撮影</span>
+                <small>標準カメラを直接起動</small>
+                <input id="cam-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="onImagePicked(event)" />
+              </label>
+              <label class="cam-card" for="gal-input">
+                <span style="font-size:24px;">🖼️</span>
+                <span>写真・スクショ選択</span>
+                <small>複数枚まとめて選択可</small>
+                <input id="gal-input" type="file" accept="image/*" multiple class="hidden" onchange="onImagePicked(event)" />
+              </label>
+            </div>
+
+            <!-- 一時プレビュー -->
+            <div id="cam-preview-box" class="hidden stack" style="gap:8px;background:var(--cream);padding:10px;border-radius:12px;border:1px solid var(--border-strong);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span id="cam-preview-lbl" style="font-size:12px;font-weight:700;color:var(--terra-dark);">一時プレビュー (1/1)</span>
+                <div style="display:flex;gap:5px;">
+                  <button type="button" id="cam-prev-btn" class="btn btn-outline btn-sm hidden" onclick="stepPreview(-1)">前</button>
+                  <button type="button" id="cam-next-btn" class="btn btn-outline btn-sm hidden" onclick="stepPreview(1)">次</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="clearImageMemory(true)">🗑️ 画像を即破棄</button>
+                </div>
+              </div>
+              <div class="img-preview-wrap">
+                <img id="cam-preview-img" alt="一時プレビュー" />
+              </div>
+
+              <!-- オフライン目視入力フォーム -->
+              <div style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px;" class="stack">
+                <div style="font-size:12px;font-weight:700;color:var(--terra-dark);">画像を見ながら通信ゼロで即登録</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+                  <input id="cam-amt" type="text" inputmode="numeric" class="input tabular" style="font-weight:800;text-align:right;" placeholder="金額（円）" />
+                  <select id="cam-cat" class="select"></select>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+                  <input id="cam-date" type="date" class="input" />
+                  <input id="cam-memo" type="text" class="input" placeholder="店名・メモ" />
+                </div>
+                <button type="button" class="btn btn-primary btn-block" onclick="submitCamVisualTx()">登録して画像を即破棄</button>
+              </div>
+
+              <!-- 明示同意によるローカルOCR -->
+              <button type="button" id="btn-run-ocr" class="btn btn-soft btn-block" onclick="confirmAndRunLocalOCR()">
+                🔒 今回だけ端末内OCR（WASM）を許可して自動読取
+              </button>
+              <div id="ocr-status" class="hidden" style="font-size:12px;font-weight:700;color:var(--terra-dark);text-align:center;"></div>
+            </div>
+
+            <p style="margin:0;font-size:11.5px;color:var(--muted);">
+              ※初期設定の「完全オフライン厳格モード」では外部通信ゼロで目視入力ができます。画像は登録・タブ切替・ロック時にメモリから即破棄されます。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 取込確認リスト（テキスト解析・OCR共通） -->
+      <div id="staging-card" class="card hidden">
+        <div class="card-head">
+          <h2>取込確認リスト（<span id="stg-count">0</span>件選択）</h2>
+          <button type="button" class="btn-head" onclick="clearStaging()">クリア</button>
+        </div>
+        <div class="card-body stack" style="gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;background:var(--peach-soft);padding:10px 12px;border-radius:10px;">
+            <span style="font-size:12.5px;font-weight:700;color:var(--terra-dark);">選択中の合計</span>
+            <span id="stg-total" class="tabular" style="font-size:18px;font-weight:800;">¥0</span>
+          </div>
+          <div id="stg-list" class="stack" style="gap:8px;"></div>
+          <button type="button" class="btn btn-primary btn-block" onclick="commitStaging()">チェックした明細をまとめて登録</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 3: 年間分析 ==================== -->
+    <section id="tab-annual" class="stack hidden">
+
+      <div class="card">
+        <div class="card-head">
+          <h2>2026年 年間サマリー</h2>
+        </div>
+        <div class="summary-grid tabular">
+          <div class="summary-cell">
+            <div class="s-label">年間収入累計</div>
+            <div id="ann-inc" class="s-val">¥0</div>
+          </div>
+          <div class="summary-cell">
+            <div class="s-label">年間支出累計</div>
+            <div id="ann-exp" class="s-val">¥0</div>
+          </div>
+          <div class="summary-cell">
+            <div class="s-label">年間収支累計</div>
+            <div id="ann-bal" class="s-val">¥0</div>
+          </div>
+          <div class="summary-cell">
+            <div class="s-label">年間平均貯蓄率</div>
+            <div id="ann-rate" class="s-val text-terra">0.0%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>月別 収入・支出比較（タップで月移動）</h2>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;gap:12px;font-size:11.5px;margin-bottom:6px;">
+            <span><i style="display:inline-block;width:10px;height:10px;background:var(--terra);border-radius:2px;margin-right:4px;"></i>収入</span>
+            <span><i style="display:inline-block;width:10px;height:10px;background:var(--peach);border:1px solid var(--terra-light);border-radius:2px;margin-right:4px;"></i>支出</span>
+          </div>
+          <div id="annual-bars" class="bar-chart"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 id="bd-title">費目別 支出割合</h2>
+          <div style="display:flex;gap:5px;">
+            <button type="button" id="bd-btn-m" class="btn-head" style="background:#fff;color:var(--terra-dark);" onclick="setBdScope('month')">選択月</button>
+            <button type="button" id="bd-btn-y" class="btn-head" onclick="setBdScope('year')">年間</button>
+          </div>
+        </div>
+        <div id="bd-list" class="card-body stack" style="gap:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>CSV出力（Excel / Apple Numbers対応）</h2>
+        </div>
+        <div class="card-body stack" style="gap:8px;">
+          <p style="margin:0;font-size:12px;color:var(--muted);">文字化けしないUTF-8（BOM付き）形式で書き出します。</p>
+          <button type="button" class="btn btn-soft btn-block" onclick="exportMonthCSV()">選択月の収支表をCSV出力</button>
+          <button type="button" class="btn btn-soft btn-block" onclick="exportYearTxCSV()">2026年 全明細をCSV出力</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 4: 設定・保護 ==================== -->
+    <section id="tab-settings" class="stack hidden">
+
+      <div class="card">
+        <div class="card-head">
+          <h2>🔒 4桁パスコードロック（SHA-256）</h2>
+        </div>
+        <div class="card-body stack" style="gap:10px;">
+          <div id="pin-status-text" style="font-size:13px;font-weight:700;">状態：未設定</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="btn-pin-set" class="btn btn-primary btn-sm" onclick="openPinModal()">パスコード設定</button>
+            <button type="button" id="btn-pin-lock" class="btn btn-soft btn-sm hidden" onclick="lockNow(false)">今すぐロック</button>
+            <button type="button" id="btn-pin-del" class="btn btn-danger btn-sm hidden" onclick="confirmRemovePin()">ロック解除</button>
+          </div>
+          <div class="switch-row" style="padding-bottom:0;">
+            <div>
+              <div style="font-weight:700;font-size:13px;">5分間無操作で自動ロック</div>
+              <div style="font-size:11.5px;color:var(--muted);">パスコード設定時のみ有効</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="sw-autolock" onchange="toggleSetting('autoLock', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>プライバシー＆動作設定</h2>
+        </div>
+        <div class="card-body" style="padding:4px 13px;">
+          <div class="switch-row">
+            <div>
+              <div style="font-weight:700;font-size:13px;">完全オフライン厳格モード（推奨）</div>
+              <div style="font-size:11.5px;color:var(--muted);">外部OCRライブラリの読み込みをブロックし通信ゼロを維持します</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="sw-strict" onchange="toggleSetting('strictOffline', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="switch-row">
+            <div>
+              <div style="font-weight:700;font-size:13px;">固定費・予算の自動引き継ぎ</div>
+              <div style="font-size:11.5px;color:var(--muted);">未入力の月を開いたとき前月の固定費と変動費予算を自動コピーします</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="sw-carry" onchange="toggleSetting('autoCarryOver', this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>🔍 保存環境チェック（0に戻る対策）</h2>
+        </div>
+        <div class="card-body stack" style="gap:10px;">
+          <div id="diag-result" style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12px;line-height:1.6;">
+            下のボタンを押すと端末の保存テストを実行します。
+          </div>
+          <button type="button" class="btn btn-soft btn-block" onclick="runStorageDiagnostic()">保存環境を今すぐチェック</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>データバックアップ＆復元</h2>
+        </div>
+        <div class="card-body stack" style="gap:8px;">
+          <p style="margin:0;font-size:12px;color:var(--muted);">全12ヶ月・追加項目・設定をJSONファイルに保存・復元できます。</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="btn btn-soft btn-sm" onclick="exportBackupJSON()">JSON保存</button>
+            <label class="btn btn-outline btn-sm" style="margin:0;">
+              JSON復元
+              <input type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <div style="font-weight:700;color:var(--red);">全データの完全消去</div>
+            <div style="font-size:11.5px;color:var(--muted);">端末内の全データとパスコードを抹消します</div>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" onclick="confirmWipe1()">完全消去</button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== 下部4タブバー ==================== -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-item active" data-tab="sheet" onclick="switchTab('sheet')">
+        <span style="font-size:19px;">📊</span><span>収支表</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="input" onclick="switchTab('input')">
+        <span style="font-size:19px;">✏️</span><span>入力・取込</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="annual" onclick="switchTab('annual')">
+        <span style="font-size:19px;">📈</span><span>年間分析</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="settings" onclick="switchTab('settings')">
+        <span style="font-size:19px;">🛡️</span><span>設定・保護</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== カスタムモーダル ==================== -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h3 id="modal-title" style="margin:0 0 8px;font-size:16px;">確認</h3>
+      <p id="modal-body" style="margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.55;"></p>
+      <div id="modal-extra" class="hidden" style="margin-bottom:14px;"></div>
+      <div id="modal-actions" style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== トースト ==================== -->
+  <div id="toast" class="toast">保存しました</div>
+
+  <script>
+    /* ==========================================================================
+       2026年 セキュア家計簿（完全版） Pure Vanilla JS
+       - 外部通信ゼロ / 初期値0円 / Dual Persistence (localStorage + IndexedDB)
+    ========================================================================== */
+    const LS_KEY = 'kakeibo_2026_final_v1';
+    const IDB_NAME = 'Kakeibo2026FinalDB';
+    const IDB_STORE = 'stateStore';
+
+    const INIT_INCOMES = ['収入1', '収入2', '収入3'];
+    const INIT_FIXED = ['住宅費', '光熱費', '通信費', '保険費', '学費', '交通費', '車両費', '税金', 'その他'];
+    const INIT_VAR = ['食費', '日用品費', '医療費', '子供費', '美容費', '交際費', '娯楽費', '雑費', '特別費'];
+
+    const KEYWORD_MAP = [
+      { kind: 'fixed', cat: '住宅費', words: ['家賃', '管理費', '住宅ローン', '共益費', '賃貸'] },
+      { kind: 'fixed', cat: '光熱費', words: ['電気', '電力', 'ガス', '水道', '東京電力', '関西電力', '東京ガス', '大阪ガス'] },
+      { kind: 'fixed', cat: '通信費', words: ['ドコモ', 'docomo', 'ソフトバンク', 'au', 'kddi', '楽天モバイル', 'UQ', 'ワイモバイル', 'ahamo', 'NTT', '光回線', '携帯', 'iCloud'] },
+      { kind: 'fixed', cat: '保険費', words: ['生命保険', '損害保険', 'アフラック', '日本生命', '第一生命', '共済', '保険料'] },
+      { kind: 'fixed', cat: '学費', words: ['学費', '授業料', '塾', '保育料', '幼稚園', '給食', '習い事'] },
+      { kind: 'fixed', cat: '交通費', words: ['定期', 'Suica', 'PASMO', 'ICOCA', 'JR', 'メトロ', '地下鉄', 'タクシー', 'バス'] },
+      { kind: 'fixed', cat: '車両費', words: ['ガソリン', 'ENEOS', '出光', '駐車場', 'タイムズ', 'ETC', '高速', '車検'] },
+      { kind: 'fixed', cat: '税金', words: ['住民税', '固定資産税', '自動車税', '国民健康保険', '国民年金', '税務署'] },
+      { kind: 'variable', cat: '食費', words: ['スーパー', 'ライフ', 'イオン', '西友', '業務スーパー', 'オーケー', 'セブン', 'ローソン', 'ファミマ', 'ファミリーマート', 'マクドナルド', 'スタバ', 'スターバックス', 'ドトール', 'すき家', '吉野家', 'サイゼリヤ', 'カフェ', '弁当', 'パン'] },
+      { kind: 'variable', cat: '日用品費', words: ['ドラッグ', 'マツモトキヨシ', 'マツキヨ', 'ウエルシア', 'スギ薬局', 'ダイソー', 'セリア', '無印良品', 'ニトリ', 'カインズ', 'コーナン', '洗剤'] },
+      { kind: 'variable', cat: '医療費', words: ['病院', 'クリニック', '歯科', '眼科', '耳鼻科', '薬局', '処方', '整骨院'] },
+      { kind: 'variable', cat: '子供費', words: ['西松屋', 'アカチャンホンポ', 'トイザらス', 'おむつ', 'ベビー', 'キッズ'] },
+      { kind: 'variable', cat: '美容費', words: ['美容室', '美容院', 'ヘアサロン', 'ネイル', 'コスメ', '化粧品'] },
+      { kind: 'variable', cat: '交際費', words: ['居酒屋', '鳥貴族', '飲み会', 'プレゼント', 'ギフト', '花屋'] },
+      { kind: 'variable', cat: '娯楽費', words: ['映画', 'TOHO', 'カラオケ', 'Netflix', 'Spotify', 'Disney', 'Nintendo', '書店', '旅行', 'ホテル'] },
+      { kind: 'variable', cat: '特別費', words: ['家電', 'ヨドバシ', 'ビックカメラ', 'ヤマダ電機', 'Apple Store', '家具', '航空券'] }
+    ];
+
+    function uid(prefix) {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    }
+
+    function parseNumInput(val) {
+      const s = String(val ?? '')
+        .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+        .replace(/[^\d-]/g, '');
+      const n = parseInt(s, 10);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function fmtYen(n) {
+      const v = Math.round(Number(n) || 0);
+      return '¥' + v.toLocaleString('ja-JP');
+    }
+
+    function fmtSignedYen(n) {
+      const v = Math.round(Number(n) || 0);
+      if (v > 0) return '+¥' + v.toLocaleString('ja-JP');
+      if (v < 0) return '-¥' + Math.abs(v).toLocaleString('ja-JP');
+      return '¥0';
+    }
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function maskSensitive(text) {
+      let t = String(text || '');
+      t = t.replace(/\b(?:\d[ -]?){12,16}\b/g, '[MASKED]');
+      t = t.replace(/(?:[*＊xX×]{4}[ -]?){1,3}\d{4}/g, '[MASKED]');
+      t = t.replace(/(口座番号|会員番号|カード番号|契約番号)\s*[:：]?\s*[0-9\-*＊xX× ]+/g, '$1:[MASKED]');
+      return t;
+    }
+
+    // ==================== 純JS SHA-256 ====================
+    function sha256(ascii) {
+      function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+      const maxWord = Math.pow(2, 32);
+      const words = [];
+      const bitLen = ascii.length * 8;
+      const hash = [], k = [], comp = {};
+      let pc = 0;
+      for (let c = 2; pc < 64; c++) {
+        if (!comp[c]) {
+          for (let i = 0; i < 313; i += c) comp[i] = c;
+          hash[pc] = (Math.pow(c, 0.5) * maxWord) | 0;
+          k[pc++] = (Math.pow(c, 1 / 3) * maxWord) | 0;
+        }
+      }
+      ascii += '\x80';
+      while (ascii.length % 64 - 56) ascii += '\x00';
+      for (let i = 0; i < ascii.length; i++) words[i >> 2] |= ascii.charCodeAt(i) << ((3 - i) % 4) * 8;
+      words[words.length] = (bitLen / maxWord) | 0;
+      words[words.length] = bitLen;
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, j += 16);
+        const oh = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const t1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] +
+            (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+          const t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash.unshift((t1 + t2) | 0);
+          hash[4] = (hash[4] + t1) | 0;
+          hash.pop();
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oh[i]) | 0;
+      }
+      let res = '';
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          res += ((b < 16) ? '0' : '') + b.toString(16);
+        }
+      }
+      return res;
+    }
+
+    // ==================== 初期データ構造 ====================
+    function createEmptyMonth() {
+      return {
+        initialized: false,
+        incomes: INIT_INCOMES.map((n, i) => ({ id: 'inc' + (i + 1), name: n, amount: 0 })),
+        fixed: INIT_FIXED.map((n, i) => ({ id: 'fix' + (i + 1), name: n, amount: 0 })),
+        variable: INIT_VAR.map((n, i) => ({ id: 'var' + (i + 1), name: n, budget: 0, adj: 0 })),
+        txs: []
+      };
+    }
+
+    function createInitialState() {
+      const months = {};
+      for (let m = 1; m <= 12; m++) months[m] = createEmptyMonth();
+      const now = new Date();
+      const defM = now.getFullYear() === 2026 ? (now.getMonth() + 1) : 12;
+      months[defM].initialized = true;
+      return {
+        year: 2026,
+        activeMonth: defM,
+        updatedAt: Date.now(),
+        settings: {
+          strictOffline: true,
+          autoCarryOver: true,
+          autoLock: true,
+          pinHash: null
+        },
+        months
+      };
+    }
+
+    function normalizeState(raw) {
+      if (!raw || typeof raw !== 'object' || !raw.months) return createInitialState();
+      const base = createInitialState();
+      const st = {
+        year: 2026,
+        activeMonth: (raw.activeMonth >= 1 && raw.activeMonth <= 12) ? raw.activeMonth : base.activeMonth,
+        updatedAt: Number(raw.updatedAt) || Date.now(),
+        settings: Object.assign({}, base.settings, raw.settings || {}),
+        months: {}
+      };
+      for (let m = 1; m <= 12; m++) {
+        const src = raw.months[m];
+        if (!src || typeof src !== 'object') {
+          st.months[m] = createEmptyMonth();
+        } else {
+          st.months[m] = {
+            initialized: Boolean(src.initialized),
+            incomes: Array.isArray(src.incomes) && src.incomes.length
+              ? src.incomes.map((x, i) => ({ id: x.id || 'inc' + i, name: String(x.name || '収入'), amount: Math.max(0, parseNumInput(x.amount)) }))
+              : createEmptyMonth().incomes,
+            fixed: Array.isArray(src.fixed) && src.fixed.length
+              ? src.fixed.map((x, i) => ({ id: x.id || 'fix' + i, name: String(x.name || '固定費'), amount: Math.max(0, parseNumInput(x.amount)) }))
+              : createEmptyMonth().fixed,
+            variable: Array.isArray(src.variable) && src.variable.length
+              ? src.variable.map((x, i) => ({ id: x.id || 'var' + i, name: String(x.name || '変動費'), budget: Math.max(0, parseNumInput(x.budget)), adj: parseNumInput(x.adj) }))
+              : createEmptyMonth().variable,
+            txs: Array.isArray(src.txs) ? src.txs : []
+          };
+        }
+      }
+      return st;
+    }
+
+    // ==================== IndexedDB + localStorage 二重保存 ====================
+    let lsOk = false;
+    let idbOk = false;
+    let isTempEnv = false;
+
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('IndexedDB非対応'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbPut(obj) {
+      try {
+        const db = await openIDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(obj, 'main');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+        idbOk = true;
+        return true;
+      } catch (e) {
+        idbOk = false;
+        return false;
+      }
+    }
+
+    async function idbGet() {
+      try {
+        const db = await openIDB();
+        const res = await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get('main');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        idbOk = true;
+        return res;
+      } catch (e) {
+        idbOk = false;
+        return null;
+      }
+    }
+
+    async function idbClear() {
+      try {
+        const db = await openIDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).delete('main');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch (e) {}
+    }
+
+    function detectTempEnv() {
+      try {
+        isTempEnv = (window.self !== window.top) || location.protocol === 'about:' || location.protocol === 'blob:' || location.protocol === 'file:';
+      } catch (e) {
+        isTempEnv = true;
+      }
+    }
+
+    function loadSyncLS() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        localStorage.setItem('__kakeibo_ping__', '1');
+        localStorage.removeItem('__kakeibo_ping__');
+        lsOk = true;
+        if (raw) return normalizeState(JSON.parse(raw));
+      } catch (e) {
+        lsOk = false;
+      }
+      return null;
+    }
+
+    let state = loadSyncLS() || createInitialState();
+    let quickSelectedCat = '';
+    let staging = [];
+    let bdScope = 'month';
+    let pickedFiles = [];
+    let previewUrls = [];
+    let previewIdx = 0;
+    let pinBuf = '';
+    let idleTimer = null;
+
+    function updateSaveBadge(verified) {
+      const el = document.getElementById('save-badge');
+      if (!el) return;
+      if (!verified || isTempEnv) {
+        el.className = 'save-badge warn';
+        el.textContent = '⚠️ 一時環境（保存制限）';
+      } else {
+        const d = new Date();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        el.className = 'save-badge ok';
+        el.textContent = `✓ 保存済 ${hh}:${mm}`;
+      }
+    }
+
+    function saveState() {
+      state.updatedAt = Date.now();
+      let verified = false;
+      try {
+        const json = JSON.stringify(state);
+        localStorage.setItem(LS_KEY, json);
+        const check = localStorage.getItem(LS_KEY);
+        lsOk = Boolean(check && check.length > 20);
+        verified = lsOk;
+      } catch (e) {
+        lsOk = false;
+      }
+      idbPut(state).then(ok => {
+        if (ok || verified) updateSaveBadge(true);
+        else updateSaveBadge(false);
+      });
+      updateSaveBadge(verified || idbOk);
+    }
+
+    window.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveState(); });
+    window.addEventListener('pagehide', () => saveState());
+    window.addEventListener('beforeunload', () => saveState());
+
+    // ==================== トースト＆モーダル ====================
+    let toastT = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastT);
+      toastT = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function openModal({ title, body, extraHtml = '', actions = [] }) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      const ex = document.getElementById('modal-extra');
+      if (extraHtml) { ex.innerHTML = extraHtml; ex.classList.remove('hidden'); }
+      else { ex.innerHTML = ''; ex.classList.add('hidden'); }
+      const act = document.getElementById('modal-actions');
+      act.innerHTML = '';
+      actions.forEach(a => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = a.cls || 'btn btn-outline btn-sm';
+        b.textContent = a.label;
+        b.onclick = a.onClick;
+        act.appendChild(b);
+      });
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function openStorageInfoModal() {
+      const msg = isTempEnv
+        ? '現在、一時プレビュー枠や制限環境で開いているため、画面を閉じるとデータが消える場合があります。GitHub Pages等のURLからSafariの「ホーム画面に追加」をして開くか、設定タブで「JSON保存」をしてください。'
+        : 'お使いの端末内（localStorage＋IndexedDB）に二重で自動保存されています。外部サーバーへの送信は一切ありません。※iPhoneでは「Safari」と「ホーム画面アイコン」で保存先が別になるため、同じ方から開いてください。';
+      openModal({
+        title: isTempEnv ? '⚠️ 一時環境（保存制限）について' : '✓ 端末内へ正常に保存中',
+        body: msg,
+        actions: [{ label: '閉じる', cls: 'btn btn-primary btn-sm', onClick: closeModal }]
+      });
+    }
+
+    // ==================== 集計＆自動引き継ぎ ====================
+    function isMonthHasData(m) {
+      const md = state.months[m];
+      if (!md) return false;
+      return md.incomes.some(x => x.amount > 0) ||
+        md.fixed.some(x => x.amount > 0) ||
+        md.variable.some(x => x.budget > 0 || x.adj !== 0) ||
+        md.txs.length > 0;
+    }
+
+    function findPrevEditedMonth(targetM) {
+      for (let m = targetM - 1; m >= 1; m--) if (isMonthHasData(m)) return m;
+      for (let m = 12; m > targetM; m--) if (isMonthHasData(m)) return m;
+      return null;
+    }
+
+    function tryAutoCarry(targetM) {
+      if (!state.settings.autoCarryOver) return;
+      if (isMonthHasData(targetM)) return;
+      const srcM = findPrevEditedMonth(targetM);
+      if (!srcM) return;
+      const src = state.months[srcM];
+      const dst = state.months[targetM];
+      dst.fixed = src.fixed.map(f => ({ id: f.id, name: f.name, amount: f.amount }));
+      dst.variable = src.variable.map(v => ({ id: v.id, name: v.name, budget: v.budget, adj: 0 }));
+      dst.initialized = true;
+      saveState();
+      showToast(`${srcM}月から固定費・予算を自動引き継ぎしました`);
+    }
+
+    function calcSummary(m) {
+      const md = state.months[m];
+      const incTotal = md.incomes.reduce((s, x) => s + (x.amount || 0), 0);
+      const fixTxMap = {};
+      const varTxMap = {};
+      md.txs.forEach(t => {
+        if (t.kind === 'fixed') fixTxMap[t.cat] = (fixTxMap[t.cat] || 0) + (t.amount || 0);
+        else varTxMap[t.cat] = (varTxMap[t.cat] || 0) + (t.amount || 0);
+      });
+      const fixManual = md.fixed.reduce((s, x) => s + (x.amount || 0), 0);
+      const fixTxSum = Object.values(fixTxMap).reduce((a, b) => a + b, 0);
+      const fixTotal = fixManual + fixTxSum;
+
+      let varBudget = 0, varTotal = 0;
+      const varMap = {};
+      md.variable.forEach(v => {
+        const txA = varTxMap[v.name] || 0;
+        const actual = txA + (v.adj || 0);
+        varMap[v.name] = { txA, adj: v.adj || 0, actual };
+        varBudget += (v.budget || 0);
+        varTotal += actual;
+      });
+      Object.entries(varTxMap).forEach(([c, a]) => {
+        if (!varMap[c]) varTotal += a;
+      });
+
+      const expTotal = fixTotal + varTotal;
+      const balance = incTotal - expTotal;
+      const rate = incTotal > 0 ? (balance / incTotal) * 100 : 0;
+      return { incTotal, fixTxMap, fixTotal, varMap, varBudget, varTotal, expTotal, balance, rate };
+    }
+
+    // ==================== 画面切替＆レンダリング ====================
+    function renderMonths() {
+      const wrap = document.getElementById('month-scroll');
+      let html = '';
+      for (let m = 1; m <= 12; m++) {
+        const act = m === state.activeMonth ? 'active' : '';
+        const has = isMonthHasData(m) ? 'has-data' : '';
+        html += `<button type="button" class="month-pill ${act} ${has}" onclick="selectMonth(${m})">${m}月</button>`;
+      }
+      wrap.innerHTML = html;
+      const a = wrap.querySelector('.active');
+      if (a) a.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+
+    function selectMonth(m) {
+      state.activeMonth = m;
+      tryAutoCarry(m);
+      saveState();
+      syncDateDefaults();
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      if (tab !== 'input') clearImageMemory(false);
+      ['sheet', 'input', 'annual', 'settings'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-item').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      if (tab === 'input') { renderQuickCatChips(); syncCamCatOptions(); }
+      if (tab === 'annual') renderAnnual();
+      if (tab === 'settings') renderSettings();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAll() {
+      renderMonths();
+      renderSheet();
+      renderTxList();
+      renderQuickCatChips();
+      syncCamCatOptions();
+      renderAnnual();
+      renderSettings();
+    }
+
+    // ==================== TAB 1: 収支表 ====================
+    function renderSheet() {
+      const m = state.activeMonth;
+      const md = state.months[m];
+      const s = calcSummary(m);
+
+      document.getElementById('summary-title').textContent = `2026年${m}月 収支サマリー`;
+      document.getElementById('carry-hint').textContent = state.settings.autoCarryOver ? '翌月へ自動引き継ぎON' : '自動引き継ぎOFF';
+
+      document.getElementById('income-rows').innerHTML = md.incomes.map((x, i) => `
+        <div class="row-2col">
+          <input type="text" class="inline-text" value="${esc(x.name)}" oninput="editIncName(${i}, this.value)" />
+          <input type="text" inputmode="numeric" class="inline-amt tabular" value="${x.amount ? x.amount.toLocaleString('ja-JP') : ''}" placeholder="0" oninput="editIncAmt(${i}, this.value)" onblur="renderSheet()" />
+          <button type="button" class="del-icon" onclick="deleteItem('income', ${i})">×</button>
+        </div>
+      `).join('');
+
+      document.getElementById('fixed-rows').innerHTML = md.fixed.map((x, i) => {
+        const txP = s.fixTxMap[x.name] || 0;
+        return `
+          <div class="row-2col">
+            <div>
+              <input type="text" class="inline-text" value="${esc(x.name)}" onchange="editFixName(${i}, this.value)" />
+              ${txP > 0 ? `<div style="font-size:10.5px;color:var(--terra-dark);font-weight:700;">明細 +${fmtYen(txP)}</div>` : ''}
+            </div>
+            <input type="text" inputmode="numeric" class="inline-amt tabular" value="${x.amount ? x.amount.toLocaleString('ja-JP') : ''}" placeholder="0" oninput="editFixAmt(${i}, this.value)" onblur="renderSheet()" />
+            <button type="button" class="del-icon" onclick="deleteItem('fixed', ${i})">×</button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('variable-rows').innerHTML = md.variable.map((x, i) => {
+        const info = s.varMap[x.name] || { actual: 0 };
+        const diff = (x.budget || 0) - info.actual;
+        const pct = x.budget > 0 ? Math.min(100, Math.round((info.actual / x.budget) * 100)) : 0;
+        const over = x.budget > 0 && info.actual > x.budget;
+        const diffHtml = (x.budget > 0 || info.actual > 0)
+          ? `<span class="${diff >= 0 ? 'text-green' : 'text-red'}" style="font-weight:800;">${fmtSignedYen(diff)}</span>`
+          : '<span class="text-muted">—</span>';
+
+        return `
+          <div class="var-block">
+            <div class="row-var">
+              <div style="display:flex;align-items:center;gap:3px;min-width:0;">
+                <input type="text" class="inline-text" value="${esc(x.name)}" onchange="editVarName(${i}, this.value)" />
+              </div>
+              <input type="text" inputmode="numeric" class="inline-amt tabular" value="${x.budget ? x.budget.toLocaleString('ja-JP') : ''}" placeholder="予算" oninput="editVarBudget(${i}, this.value)" onblur="renderSheet()" />
+              <div style="text-align:right;">
+                <button type="button" onclick="openVarActionModal(${i})" style="border:none;background:none;padding:4px 0;font-weight:800;font-size:13.5px;color:var(--text);cursor:pointer;text-decoration:underline dotted var(--terra);" class="tabular">
+                  ${fmtYen(info.actual)}
+                </button>
+              </div>
+              <div class="tabular" style="text-align:right;font-size:12.5px;">${diffHtml}</div>
+              <button type="button" class="del-icon" onclick="deleteItem('variable', ${i})">×</button>
+            </div>
+            ${x.budget > 0 ? `<div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${over ? 'var(--red)' : 'var(--terra)'};"></div></div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      updateSummaryOnly();
+    }
+
+    function updateSummaryOnly() {
+      const s = calcSummary(state.activeMonth);
+      document.getElementById('sum-income').textContent = fmtYen(s.incTotal);
+      document.getElementById('sum-fixed').textContent = fmtYen(s.fixTotal);
+      document.getElementById('sum-variable').textContent = fmtYen(s.varTotal);
+      document.getElementById('sum-expense').textContent = fmtYen(s.expTotal);
+      const bEl = document.getElementById('sum-balance');
+      bEl.textContent = fmtSignedYen(s.balance);
+      bEl.className = 's-val ' + (s.balance >= 0 ? 'text-green' : 'text-red');
+      document.getElementById('sum-rate').textContent = s.rate.toFixed(1) + '%';
+
+      document.getElementById('income-total').textContent = fmtYen(s.incTotal);
+      document.getElementById('fixed-total').textContent = fmtYen(s.fixTotal);
+      document.getElementById('var-budget-total').textContent = fmtYen(s.varBudget);
+      document.getElementById('var-actual-total').textContent = fmtYen(s.varTotal);
+      const vd = s.varBudget - s.varTotal;
+      const vdEl = document.getElementById('var-diff-total');
+      vdEl.textContent = (s.varBudget > 0 || s.varTotal > 0) ? fmtSignedYen(vd) : '¥0';
+      vdEl.className = 'tabular ' + (vd >= 0 ? 'text-green' : 'text-red');
+    }
+
+    function editIncName(i, v) { state.months[state.activeMonth].incomes[i].name = v.trim() || `収入${i + 1}`; saveState(); }
+    function editIncAmt(i, v) { state.months[state.activeMonth].incomes[i].amount = Math.max(0, parseNumInput(v)); saveState(); updateSummaryOnly(); }
+    function editFixName(i, v) {
+      const md = state.months[state.activeMonth];
+      const old = md.fixed[i].name;
+      const nw = v.trim() || old;
+      md.fixed[i].name = nw;
+      md.txs.forEach(t => { if (t.kind === 'fixed' && t.cat === old) t.cat = nw; });
+      saveState(); renderAll();
+    }
+    function editFixAmt(i, v) { state.months[state.activeMonth].fixed[i].amount = Math.max(0, parseNumInput(v)); saveState(); updateSummaryOnly(); }
+    function editVarName(i, v) {
+      const md = state.months[state.activeMonth];
+      const old = md.variable[i].name;
+      const nw = v.trim() || old;
+      md.variable[i].name = nw;
+      md.txs.forEach(t => { if (t.kind === 'variable' && t.cat === old) t.cat = nw; });
+      saveState(); renderAll();
+    }
+    function editVarBudget(i, v) { state.months[state.activeMonth].variable[i].budget = Math.max(0, parseNumInput(v)); saveState(); updateSummaryOnly(); }
+
+    function openAddItemModal(type) {
+      const titles = { income: '収入項目を追加', fixed: '固定費項目を追加', variable: '変動費項目を追加' };
+      const numLbl = type === 'variable' ? '月間予算（円・任意）' : '金額（円・任意）';
+      openModal({
+        title: titles[type],
+        body: '追加した項目は入力画面や翌月の引き継ぎにも自動で連動します。',
+        extraHtml: `
+          <div class="stack" style="gap:8px;">
+            <input id="m-add-name" type="text" class="input" placeholder="項目名を入力" />
+            <input id="m-add-num" type="text" inputmode="numeric" class="input tabular" placeholder="${numLbl}" />
+          </div>
+        `,
+        actions: [
+          { label: 'キャンセル', cls: 'btn btn-outline btn-sm', onClick: closeModal },
+          {
+            label: '追加する',
+            cls: 'btn btn-primary btn-sm',
+            onClick: () => {
+              const name = (document.getElementById('m-add-name').value || '').trim();
+              const num = Math.max(0, parseNumInput(document.getElementById('m-add-num').value));
+              if (!name) { showToast('項目名を入力してください'); return; }
+              const md = state.months[state.activeMonth];
+              if (type === 'income') md.incomes.push({ id: uid('inc'), name, amount: num });
+              else if (type === 'fixed') md.fixed.push({ id: uid('fix'), name, amount: num });
+              else md.variable.push({ id: uid('var'), name, budget: num, adj: 0 });
+              saveState(); closeModal(); renderAll();
+              showToast(`「${name}」を追加しました`);
+            }
+          }
+        ]
+      });
+    }
+
+    function deleteItem(type, idx) {
+      const md = state.months[state.activeMonth];
+      const arr = type === 'income' ? md.incomes : type === 'fixed' ? md.fixed : md.variable;
+      if (arr.length <= 1) { showToast('最低1項目は残す必要があります'); return; }
+      const item = arr[idx];
+      openModal({
+        title: `「${item.name}」を削除しますか？`,
+        body: 'この月の表から項目を削除します。',
+        actions: [
+          { label: 'キャンセル', cls: 'btn btn-outline btn-sm', onClick: closeModal },
+          {
+            label: '削除する',
+            cls: 'btn btn-danger btn-sm',
+            onClick: () => {
+              arr.splice(idx, 1);
+              saveState(); closeModal(); renderAll();
+              showToast(`「${item.name}」を削除しました`);
+            }
+          }
+        ]
+      });
+    }
+
+    function openVarActionModal(idx) {
+      const md = state.months[state.activeMonth];
+      const item = md.variable[idx];
+      const s = calcSummary(state.activeMonth);
+      const info = s.varMap[item.name] || { txA: 0, adj: 0 };
+      openModal({
+        title: `「${item.name}」の操作`,
+        body: `明細からの合計：${fmtYen(info.txA)}。この費目の支出をすぐ追加するか、直接調整額を入力できます。`,
+        extraHtml: `
+          <label style="font-size:12px;font-weight:700;color:var(--muted);">直接調整額（円）</label>
+          <input id="m-var-adj" type="text" inputmode="numeric" class="input tabular" value="${info.adj || ''}" placeholder="0" />
+        `,
+        actions: [
+          { label: '閉じる', cls: 'btn btn-outline btn-sm', onClick: closeModal },
+          {
+            label: '＋ 支出を登録',
+            cls: 'btn btn-soft btn-sm',
+            onClick: () => {
+              closeModal();
+              quickSelectedCat = item.name;
+              document.getElementById('q-kind').value = 'variable';
+              switchTab('input');
+              setInputMode('quick');
+              document.getElementById('q-amount').focus();
+            }
+          },
+          {
+            label: '調整額を反映',
+            cls: 'btn btn-primary btn-sm',
+            onClick: () => {
+              item.adj = parseNumInput(document.getElementById('m-var-adj').value);
+              saveState(); closeModal(); renderAll();
+              showToast('金額を更新しました');
+            }
+          }
+        ]
+      });
+    }
+
+    function openCopyPrevModal() {
+      const srcM = findPrevEditedMonth(state.activeMonth);
+      if (!srcM) { showToast('コピー元の入力済み月がありません'); return; }
+      openModal({
+        title: `${srcM}月から${state.activeMonth}月へコピー`,
+        body: `直近の入力済み月（${srcM}月）から項目と金額をコピーします。`,
+        actions: [
+          { label: 'キャンセル', cls: 'btn btn-outline btn-sm', onClick: closeModal },
+          { label: '固定費＋予算のみ', cls: 'btn btn-soft btn-sm', onClick: () => { doCopyMonth(srcM, false); closeModal(); } },
+          { label: '収入も含めて', cls: 'btn btn-primary btn-sm', onClick: () => { doCopyMonth(srcM, true); closeModal(); } }
+        ]
+      });
+    }
+
+    function doCopyMonth(srcM, withInc) {
+      const src = state.months[srcM];
+      const dst = state.months[state.activeMonth];
+      if (withInc) dst.incomes = src.incomes.map(x => ({ id: x.id, name: x.name, amount: x.amount }));
+      dst.fixed = src.fixed.map(x => ({ id: x.id, name: x.name, amount: x.amount }));
+      dst.variable = src.variable.map(x => ({ id: x.id, name: x.name, budget: x.budget, adj: 0 }));
+      dst.initialized = true;
+      saveState(); renderAll();
+      showToast(`${srcM}月からコピーしました`);
+    }
+
+    function renderTxList() {
+      const m = state.activeMonth;
+      const md = state.months[m];
+      document.getElementById('sheet-tx-title').textContent = `2026年${m}月の支出明細`;
+
+      const sel = document.getElementById('tx-filter-cat');
+      const prevVal = sel.value;
+      const allCats = [...new Set([...md.variable.map(v => v.name), ...md.fixed.map(f => f.name)])];
+      sel.innerHTML = '<option value="ALL">費目：すべて</option>' + allCats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      if (allCats.includes(prevVal)) sel.value = prevVal;
+
+      const q = (document.getElementById('tx-search').value || '').trim().toLowerCase();
+      const catF = sel.value;
+      const list = md.txs.filter(t => {
+        if (q && !String(t.memo || '').toLowerCase().includes(q) && !String(t.cat || '').toLowerCase().includes(q)) return false;
+        if (catF !== 'ALL' && t.cat !== catF) return false;
+        return true;
+      }).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+      document.getElementById('sheet-tx-count').textContent = `${list.length}件`;
+      const box = document.getElementById('tx-list');
+      if (!list.length) {
+        box.innerHTML = `<p style="text-align:center;color:var(--muted);font-size:12.5px;padding:18px 10px;margin:0;">まだ明細が登録されていません</p>`;
+        return;
+      }
+      box.innerHTML = list.map(t => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border);">
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
+              <span class="tabular text-muted" style="font-size:11.5px;">${esc(t.date)}</span>
+              <span class="badge ${t.kind === 'fixed' ? 'badge-gray' : 'badge-peach'}">${esc(t.cat)}</span>
+            </div>
+            <div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(t.memo || t.cat)}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <span class="tabular" style="font-weight:800;">${fmtYen(t.amount)}</span>
+            <button type="button" class="del-icon" onclick="deleteTx('${t.id}')">×</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function deleteTx(id) {
+      const md = state.months[state.activeMonth];
+      md.txs = md.txs.filter(t => t.id !== id);
+      saveState(); renderAll();
+      showToast('明細を削除しました');
+    }
+
+    // ==================== TAB 2: 入力・取込 ====================
+    function setInputMode(mode) {
+      ['quick', 'text', 'cam'].forEach(m => {
+        document.getElementById('seg-' + m).classList.toggle('active', m === mode);
+        document.getElementById('panel-' + m).classList.toggle('hidden', m !== mode);
+      });
+      if (mode !== 'cam') clearImageMemory(false);
+    }
+
+    function syncDateDefaults() {
+      const now = new Date();
+      const d = (now.getFullYear() === 2026 && (now.getMonth() + 1) === state.activeMonth)
+        ? String(now.getDate()).padStart(2, '0') : '01';
+      const str = `2026-${String(state.activeMonth).padStart(2, '0')}-${d}`;
+      const qd = document.getElementById('q-date');
+      const cd = document.getElementById('cam-date');
+      if (qd) qd.value = str;
+      if (cd) cd.value = str;
+    }
+
+    function renderQuickCatChips() {
+      const kind = document.getElementById('q-kind').value;
+      const md = state.months[state.activeMonth];
+      const cats = kind === 'fixed' ? md.fixed.map(x => x.name) : md.variable.map(x => x.name);
+      if (!cats.includes(quickSelectedCat)) quickSelectedCat = cats[0] || '';
+      document.getElementById('q-cat-chips').innerHTML = cats.map(c => `
+        <button type="button" class="cat-chip ${c === quickSelectedCat ? 'active' : ''}" onclick="selectQuickCat('${esc(c)}')">${esc(c)}</button>
+      `).join('');
+    }
+
+    function selectQuickCat(c) {
+      quickSelectedCat = c;
+      renderQuickCatChips();
+    }
+
+    function submitQuickTx(e) {
+      e.preventDefault();
+      const amt = Math.max(0, parseNumInput(document.getElementById('q-amount').value));
+      if (amt <= 0) { showToast('1円以上の金額を入力してください'); return; }
+      const kind = document.getElementById('q-kind').value;
+      const date = document.getElementById('q-date').value;
+      const memo = maskSensitive(document.getElementById('q-memo').value || '').trim() || quickSelectedCat;
+      state.months[state.activeMonth].txs.push({
+        id: uid('tx'), date, kind, cat: quickSelectedCat, memo, amount: amt
+      });
+      saveState();
+      document.getElementById('q-amount').value = '';
+      document.getElementById('q-memo').value = '';
+      renderAll();
+      showToast(`${quickSelectedCat} ${fmtYen(amt)} を登録しました`);
+    }
+
+    // テキスト一括解析
+    function guessCategory(text) {
+      const low = String(text || '').toLowerCase();
+      const md = state.months[state.activeMonth];
+      const fNames = md.fixed.map(x => x.name);
+      const vNames = md.variable.map(x => x.name);
+      for (const f of fNames) if (f.length >= 2 && low.includes(f.toLowerCase())) return { kind: 'fixed', cat: f };
+      for (const v of vNames) if (v.length >= 2 && low.includes(v.toLowerCase())) return { kind: 'variable', cat: v };
+      for (const r of KEYWORD_MAP) {
+        if (r.words.some(w => low.includes(w.toLowerCase()))) {
+          if (r.kind === 'fixed' && fNames.includes(r.cat)) return { kind: 'fixed', cat: r.cat };
+          if (r.kind === 'variable' && vNames.includes(r.cat)) return { kind: 'variable', cat: r.cat };
+        }
+      }
+      return { kind: 'variable', cat: vNames[0] || '食費' };
+    }
+
+    function normDate(raw) {
+      const mDef = String(state.activeMonth).padStart(2, '0');
+      if (!raw) return `2026-${mDef}-01`;
+      const f = raw.match(/(20\d{2})[\/\-年.](\d{1,2})[\/\-月.](\d{1,2})/);
+      if (f) return `${f[1]}-${String(f[2]).padStart(2, '0')}-${String(f[3]).padStart(2, '0')}`;
+      const md = raw.match(/(\d{1,2})[\/\-月.](\d{1,2})/);
+      if (md) return `2026-${String(md[1]).padStart(2, '0')}-${String(md[2]).padStart(2, '0')}`;
+      return `2026-${mDef}-01`;
+    }
+
+    function parseSmartText(rawText) {
+      const safe = maskSensitive(rawText);
+      const lines = safe.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return [];
+
+      // 複数行に日付＋金額がある場合はクレカ明細モード
+      const creditRows = [];
+      for (const line of lines) {
+        if (/^(合計|小計|お支払金額|請求金額|利用日)/.test(line)) continue;
+        const dm = line.match(/(?:20\d{2}[\/\-年.])?\d{1,2}[\/\-月.]\d{1,2}日?/);
+        const ams = [...line.matchAll(/(?:¥|￥)?\s*(\d{1,3}(?:,\d{3})+|\d{2,7})\s*(?:円)?/g)];
+        if (dm && ams.length) {
+          let amt = 0, rawA = '';
+          for (let k = ams.length - 1; k >= 0; k--) {
+            const v = parseInt(ams[k][1].replace(/,/g, ''), 10);
+            if (v >= 10 && v <= 9999999 && !(v >= 2020 && v <= 2030)) { amt = v; rawA = ams[k][0]; break; }
+          }
+          if (amt > 0) {
+            let memo = line.replace(dm[0], '');
+            const idx = memo.lastIndexOf(rawA);
+            if (idx >= 0) memo = memo.slice(0, idx) + memo.slice(idx + rawA.length);
+            memo = memo.replace(/[¥￥円\t]+/g, ' ').replace(/\s+/g, ' ').trim() || 'クレカ明細';
+            const g = guessCategory(memo);
+            creditRows.push({ id: uid('stg'), checked: true, date: normDate(dm[0]), memo, amount: amt, kind: g.kind, cat: g.cat, dup: false });
+          }
+        }
+      }
+      if (creditRows.length >= 2 || (creditRows.length === 1 && !/合計|お買上/.test(safe))) {
+        return creditRows;
+      }
+
+      // レシート1枚モード
+      let dateStr = `2026-${String(state.activeMonth).padStart(2, '0')}-01`;
+      for (const l of lines) {
+        const dm = l.match(/(?:20\d{2}[\/\-年.])?\d{1,2}[\/\-月.]\d{1,2}日?/);
+        if (dm) { dateStr = normDate(dm[0]); break; }
+      }
+      let amt = 0;
+      for (const l of lines) {
+        if (/(合計|税込合計|お買上計|お会計|支払|計)/.test(l) && !/小計|お釣|預り/.test(l)) {
+          const m = l.match(/(?:¥|￥)?\s*(\d{1,3}(?:,\d{3})+|\d{2,7})\s*(?:円)?/);
+          if (m) amt = Math.max(amt, parseInt(m[1].replace(/,/g, ''), 10));
+        }
+      }
+      if (amt === 0) {
+        const nums = [];
+        for (const l of lines) {
+          const m = l.match(/(?:¥|￥)\s*(\d{1,3}(?:,\d{3})+|\d{2,7})/);
+          if (m) nums.push(parseInt(m[1].replace(/,/g, ''), 10));
+        }
+        if (nums.length) amt = Math.max(...nums);
+      }
+      if (amt <= 0) return [];
+      const memo = (lines.find(l => !/^[\d\s\/\-:：¥￥,.*]+$/.test(l) && !/領収書|レシート/.test(l)) || 'レシート').slice(0, 30);
+      const g = guessCategory(memo + ' ' + safe.slice(0, 120));
+      return [{ id: uid('stg'), checked: true, date: dateStr, memo, amount: amt, kind: g.kind, cat: g.cat, dup: false }];
+    }
+
+    function markDuplicates() {
+      const existing = state.months[state.activeMonth].txs;
+      staging.forEach((it, idx) => {
+        const dupExist = existing.some(t => t.date === it.date && t.amount === it.amount);
+        const dupSelf = staging.some((o, j) => j < idx && o.date === it.date && o.amount === it.amount);
+        it.dup = dupExist || dupSelf;
+        if (it.dup) it.checked = false;
+      });
+    }
+
+    function parseBulkText() {
+      const el = document.getElementById('bulk-text');
+      const raw = (el.value || '').trim();
+      if (!raw) { showToast('テキストを貼り付けてください'); return; }
+      const masked = maskSensitive(raw);
+      if (masked !== raw) { el.value = masked; showToast('カード番号を自動マスクしました'); }
+      const items = parseSmartText(masked);
+      if (!items.length) { showToast('金額と明細を検出できませんでした'); return; }
+      items.forEach(x => staging.push(x));
+      markDuplicates();
+      renderStaging();
+      showToast(`${items.length}件を確認リストに追加しました`);
+    }
+
+    function fillSampleCredit() {
+      const m = String(state.activeMonth).padStart(2, '0');
+      document.getElementById('bulk-text').value =
+        `カード番号: 4532-1111-2222-3333\n` +
+        `2026/${m}/02 ライフコーポレーション 3,480円\n` +
+        `2026/${m}/05 ドコモ携帯料金 8,920円\n` +
+        `2026/${m}/08 マツモトキヨシ 1,650円`;
+      showToast('クレカ明細サンプルを入力しました');
+    }
+
+    function fillSampleReceipt() {
+      const m = String(state.activeMonth).padStart(2, '0');
+      document.getElementById('bulk-text').value =
+        `イオンモール食品館\n2026/${m}/14 18:22\n牛乳 218円\nお肉 1,280円\n合計 ¥1,617`;
+      showToast('レシートサンプルを入力しました');
+    }
+
+    function renderStaging() {
+      const card = document.getElementById('staging-card');
+      if (!staging.length) { card.classList.add('hidden'); return; }
+      card.classList.remove('hidden');
+
+      const sel = staging.filter(x => x.checked);
+      document.getElementById('stg-count').textContent = String(sel.length);
+      document.getElementById('stg-total').textContent = fmtYen(sel.reduce((s, x) => s + (x.amount || 0), 0));
+
+      const md = state.months[state.activeMonth];
+      const fOpts = md.fixed.map(x => x.name);
+      const vOpts = md.variable.map(x => x.name);
+
+      document.getElementById('stg-list').innerHTML = staging.map((it, i) => {
+        const cats = it.kind === 'fixed' ? fOpts : vOpts;
+        return `
+          <div class="stg-card ${it.dup ? 'dup' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;">
+                <input type="checkbox" ${it.checked ? 'checked' : ''} onchange="updStg(${i},'checked',this.checked)" />
+                <span>登録</span>
+                ${it.dup ? '<span class="badge badge-amber">⚠️重複の可能性</span>' : ''}
+              </label>
+              <button type="button" class="del-icon" onclick="delStg(${i})">×</button>
+            </div>
+            <div class="stg-grid">
+              <input type="date" class="input" style="min-height:38px;" value="${esc(it.date)}" onchange="updStg(${i},'date',this.value)" />
+              <input type="text" inputmode="numeric" class="input tabular" style="min-height:38px;text-align:right;font-weight:800;" value="${it.amount}" onchange="updStg(${i},'amount',this.value)" />
+              <input type="text" class="input" style="min-height:38px;grid-column:span 2;" value="${esc(it.memo)}" onchange="updStg(${i},'memo',this.value)" />
+              <select class="select" style="min-height:38px;" onchange="updStgKind(${i},this.value)">
+                <option value="variable" ${it.kind === 'variable' ? 'selected' : ''}>変動費</option>
+                <option value="fixed" ${it.kind === 'fixed' ? 'selected' : ''}>固定費</option>
+              </select>
+              <select class="select" style="min-height:38px;" onchange="updStg(${i},'cat',this.value)">
+                ${cats.map(c => `<option value="${esc(c)}" ${c === it.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updStg(i, k, v) {
+      if (!staging[i]) return;
+      if (k === 'amount') staging[i].amount = Math.max(0, parseNumInput(v));
+      else if (k === 'memo') staging[i].memo = maskSensitive(v).trim();
+      else staging[i][k] = v;
+      renderStaging();
+    }
+    function updStgKind(i, kind) {
+      if (!staging[i]) return;
+      staging[i].kind = kind;
+      const md = state.months[state.activeMonth];
+      staging[i].cat = kind === 'fixed' ? (md.fixed[0]?.name || 'その他') : (md.variable[0]?.name || '食費');
+      renderStaging();
+    }
+    function delStg(i) { staging.splice(i, 1); renderStaging(); }
+    function clearStaging() { staging = []; renderStaging(); }
+
+    function commitStaging() {
+      const targets = staging.filter(x => x.checked && x.amount > 0);
+      if (!targets.length) { showToast('チェックされた明細がありません'); return; }
+      const md = state.months[state.activeMonth];
+      targets.forEach(t => {
+        md.txs.push({ id: uid('tx'), date: t.date, kind: t.kind, cat: t.cat, memo: maskSensitive(t.memo), amount: t.amount });
+      });
+      staging = staging.filter(x => !x.checked);
+      saveState(); renderStaging(); renderAll();
+      showToast(`${targets.length}件をまとめて登録しました`);
+    }
+
+    // ==================== カメラ・画像・ローカルOCR ====================
+    function syncCamCatOptions() {
+      const sel = document.getElementById('cam-cat');
+      if (!sel) return;
+      const cats = state.months[state.activeMonth].variable.map(v => v.name);
+      sel.innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    }
+
+    function onImagePicked(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      clearImageMemory(false);
+      pickedFiles = files;
+      previewUrls = files.map(f => URL.createObjectURL(f));
+      previewIdx = 0;
+      renderCamPreview();
+      showToast(`${files.length}枚を一時表示しました（通信ゼロ）`);
+    }
+
+    function renderCamPreview() {
+      const box = document.getElementById('cam-preview-box');
+      if (!previewUrls.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      document.getElementById('cam-preview-img').src = previewUrls[previewIdx];
+      document.getElementById('cam-preview-lbl').textContent = `一時プレビュー (${previewIdx + 1}/${previewUrls.length})`;
+      const multi = previewUrls.length > 1;
+      document.getElementById('cam-prev-btn').classList.toggle('hidden', !multi);
+      document.getElementById('cam-next-btn').classList.toggle('hidden', !multi);
+    }
+
+    function stepPreview(d) {
+      if (!previewUrls.length) return;
+      previewIdx = (previewIdx + d + previewUrls.length) % previewUrls.length;
+      renderCamPreview();
+    }
+
+    function clearImageMemory(notify) {
+      previewUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+      previewUrls = [];
+      pickedFiles = [];
+      previewIdx = 0;
+      const img = document.getElementById('cam-preview-img');
+      if (img) img.removeAttribute('src');
+      const box = document.getElementById('cam-preview-box');
+      if (box) box.classList.add('hidden');
+      const ci = document.getElementById('cam-input');
+      const gi = document.getElementById('gal-input');
+      if (ci) ci.value = '';
+      if (gi) gi.value = '';
+      const st = document.getElementById('ocr-status');
+      if (st) st.classList.add('hidden');
+      if (notify) showToast('画像メモリを完全破棄しました');
+    }
+
+    function submitCamVisualTx() {
+      const amt = Math.max(0, parseNumInput(document.getElementById('cam-amt').value));
+      if (amt <= 0) { showToast('金額を入力してください'); return; }
+      const cat = document.getElementById('cam-cat').value;
+      const date = document.getElementById('cam-date').value;
+      const memo = maskSensitive(document.getElementById('cam-memo').value || '').trim() || cat;
+      state.months[state.activeMonth].txs.push({ id: uid('tx'), date, kind: 'variable', cat, memo, amount: amt });
+      saveState();
+      document.getElementById('cam-amt').value = '';
+      document.getElementById('cam-memo').value = '';
+      clearImageMemory(false);
+      renderAll();
+      showToast('登録完了・画像メモリを即破棄しました');
+    }
+
+    function confirmAndRunLocalOCR() {
+      if (!pickedFiles.length) return;
+      openModal({
+        title: '端末内OCR（WASM）の実行確認',
+        body: 'ブラウザ内だけで文字認識を行うため、初回のみOCRプログラム（Tesseract.js）を読み込みます。画像自体は外部サーバーへ一切送信されません。実行しますか？',
+        actions: [
+          { label: 'キャンセル', cls: 'btn btn-outline btn-sm', onClick: closeModal },
+          { label: '許可して解析', cls: 'btn btn-primary btn-sm', onClick: () => { closeModal(); runLocalOCR(); } }
+        ]
+      });
+    }
+
+    function loadTesseract() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        s.async = true;
+        s.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('読込失敗'));
+        s.onerror = () => reject(new Error('オフラインまたは通信エラー'));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function runLocalOCR() {
+      const stEl = document.getElementById('ocr-status');
+      stEl.classList.remove('hidden');
+      stEl.textContent = '端末内OCRを準備中...';
+      try {
+        const T = await loadTesseract();
+        const files = pickedFiles.slice();
+        let added = 0;
+        for (let i = 0; i < files.length; i++) {
+          stEl.textContent = `解析中 (${i + 1}/${files.length}枚目)...`;
+          const u = URL.createObjectURL(files[i]);
+          try {
+            const res = await T.recognize(u, 'jpn+eng');
+            const items = parseSmartText(res.data.text || '');
+            items.forEach(x => { staging.push(x); added++; });
+          } finally {
+            URL.revokeObjectURL(u);
+          }
+        }
+        clearImageMemory(false);
+        markDuplicates();
+        renderStaging();
+        showToast(added > 0 ? `${added}件を自動抽出しました（画像破棄済）` : '金額を検出できませんでした');
+      } catch (err) {
+        stEl.textContent = 'オフラインのためOCRを実行できませんでした。上の目視入力またはテキスト一括取込をご利用ください。';
+      }
+    }
+
+    // ==================== TAB 3: 年間分析＆CSV ====================
+    function setBdScope(sc) {
+      bdScope = sc;
+      document.getElementById('bd-btn-m').style.background = sc === 'month' ? '#fff' : 'rgba(255,255,255,0.24)';
+      document.getElementById('bd-btn-m').style.color = sc === 'month' ? 'var(--terra-dark)' : '#fff';
+      document.getElementById('bd-btn-y').style.background = sc === 'year' ? '#fff' : 'rgba(255,255,255,0.24)';
+      document.getElementById('bd-btn-y').style.color = sc === 'year' ? 'var(--terra-dark)' : '#fff';
+      renderBreakdown();
+    }
+
+    function renderAnnual() {
+      let yInc = 0, yExp = 0;
+      const list = [];
+      for (let m = 1; m <= 12; m++) {
+        const s = calcSummary(m);
+        list.push({ m, ...s });
+        yInc += s.incTotal;
+        yExp += s.expTotal;
+      }
+      const yBal = yInc - yExp;
+      const yRate = yInc > 0 ? (yBal / yInc) * 100 : 0;
+
+      document.getElementById('ann-inc').textContent = fmtYen(yInc);
+      document.getElementById('ann-exp').textContent = fmtYen(yExp);
+      const bEl = document.getElementById('ann-bal');
+      bEl.textContent = fmtSignedYen(yBal);
+      bEl.className = 's-val ' + (yBal >= 0 ? 'text-green' : 'text-red');
+      document.getElementById('ann-rate').textContent = yRate.toFixed(1) + '%';
+
+      const maxV = Math.max(100000, ...list.map(x => Math.max(x.incTotal, x.expTotal)));
+      document.getElementById('annual-bars').innerHTML = list.map(x => {
+        const ih = Math.max(2, Math.round((x.incTotal / maxV) * 128));
+        const eh = Math.max(2, Math.round((x.expTotal / maxV) * 128));
+        return `
+          <div class="bar-col ${x.m === state.activeMonth ? 'active' : ''}" onclick="selectMonth(${x.m});switchTab('sheet');">
+            <div class="bar-pair">
+              <div class="bar-inc" style="height:${ih}px;"></div>
+              <div class="bar-exp" style="height:${eh}px;"></div>
+            </div>
+            <div class="bar-lbl">${x.m}月</div>
+          </div>
+        `;
+      }).join('');
+
+      renderBreakdown();
+    }
+
+    function renderBreakdown() {
+      const map = {};
+      const ms = bdScope === 'month' ? [state.activeMonth] : [1,2,3,4,5,6,7,8,9,10,11,12];
+      ms.forEach(m => {
+        const md = state.months[m];
+        const s = calcSummary(m);
+        md.fixed.forEach(f => {
+          const a = (f.amount || 0) + (s.fixTxMap[f.name] || 0);
+          if (a > 0) map['[固定] ' + f.name] = (map['[固定] ' + f.name] || 0) + a;
+        });
+        md.variable.forEach(v => {
+          const a = (s.varMap[v.name] || { actual: 0 }).actual;
+          if (a > 0) map[v.name] = (map[v.name] || 0) + a;
+        });
+      });
+      const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+      const total = entries.reduce((s, [, a]) => s + a, 0);
+      document.getElementById('bd-title').textContent = bdScope === 'month'
+        ? `費目別 支出割合（${state.activeMonth}月）` : '費目別 支出割合（2026年累計）';
+      const el = document.getElementById('bd-list');
+      if (!entries.length) {
+        el.innerHTML = `<p style="text-align:center;color:var(--muted);font-size:12.5px;margin:6px 0;">支出データがありません</p>`;
+        return;
+      }
+      el.innerHTML = entries.map(([name, amt]) => {
+        const pct = total > 0 ? (amt / total) * 100 : 0;
+        return `
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+              <span style="font-weight:700;">${esc(name)}</span>
+              <span class="tabular"><strong>${fmtYen(amt)}</strong> <span class="text-muted">(${pct.toFixed(1)}%)</span></span>
+            </div>
+            <div class="prog-track" style="height:8px;">
+              <div class="prog-fill" style="width:${pct.toFixed(1)}%;background:${name.startsWith('[固定]') ? 'var(--terra)' : '#E59C7A'};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = u; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(u), 1000);
+    }
+
+    function csvEsc(v) {
+      const s = String(v ?? '');
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function exportMonthCSV() {
+      const m = state.activeMonth;
+      const md = state.months[m];
+      const s = calcSummary(m);
+      const rows = [['区分', '項目', '予算', '金額', '差額']];
+      md.incomes.forEach(x => rows.push(['収入', x.name, '', x.amount, '']));
+      md.fixed.forEach(x => rows.push(['固定費', x.name, '', x.amount + (s.fixTxMap[x.name] || 0), '']));
+      md.variable.forEach(x => {
+        const act = (s.varMap[x.name] || { actual: 0 }).actual;
+        rows.push(['変動費', x.name, x.budget, act, x.budget - act]);
+      });
+      rows.push(['収支合計', '', '', s.balance, s.rate.toFixed(1) + '%']);
+      downloadFile(`kakeibo_2026_${String(m).padStart(2, '0')}.csv`, '\uFEFF' + rows.map(r => r.map(csvEsc).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+      showToast(`${m}月のCSVを出力しました`);
+    }
+
+    function exportYearTxCSV() {
+      const rows = [['月', '日付', '区分', '費目', '店名・メモ', '金額']];
+      for (let m = 1; m <= 12; m++) {
+        state.months[m].txs.forEach(t => rows.push([`${m}月`, t.date, t.kind === 'fixed' ? '固定費' : '変動費', t.cat, t.memo, t.amount]));
+      }
+      downloadFile('kakeibo_2026_all_tx.csv', '\uFEFF' + rows.map(r => r.map(csvEsc).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+      showToast('年間全明細CSVを出力しました');
+    }
+
+    // ==================== TAB 4: 設定・保護・ロック ====================
+    function renderSettings() {
+      const hasPin = Boolean(state.settings.pinHash);
+      document.getElementById('pin-status-text').textContent = hasPin ? '状態：設定済（保護中）' : '状態：未設定';
+      document.getElementById('btn-pin-set').textContent = hasPin ? 'パスコード変更' : 'パスコード設定';
+      document.getElementById('btn-pin-lock').classList.toggle('hidden', !hasPin);
+      document.getElementById('btn-pin-del').classList.toggle('hidden', !hasPin);
+      document.getElementById('header-lock-btn').classList.toggle('hidden', !hasPin);
+      document.getElementById('sw-autolock').checked = Boolean(state.settings.autoLock);
+      document.getElementById('sw-strict').checked = Boolean(state.settings.strictOffline);
+      document.getElementById('sw-carry').checked = Boolean(state.settings.autoCarryOver);
+    }
+
+    function toggleSetting(k, v) {
+      state.settings[k] = Boolean(v);
+      saveState();
+      renderSheet();
+      showToast('設定を保存しました');
+    }
+
+    function openPinModal() {
+      openModal({
+        title: '4桁パスコード設定',
+        body: '端末内でのみSHA-256ハッシュ化して保存します。忘れないようメモしてください。',
+        extraHtml: `
+          <div class="stack" style="gap:8px;">
+            <input id="p1" type="password" inputmode="numeric" maxlength="4" class="input tabular" placeholder="新しい4桁の数字" />
+            <input id="p2" type="password" inputmode="numeric" maxlength="4" class="input tabular" placeholder="確認のためもう一度" />
+          </div>
+        `,
+        actions: [
+          { label: 'キャンセル', cls: 'btn btn-outline btn-sm', onClick: closeModal },
+          {
+            label: '設定する',
+            cls: 'btn btn-primary btn-sm',
+            onClick: () => {
+              const p1 = (document.getElementById('p1').value || '').trim();
+              const p2 = (document.getElementById('p2').value || '').trim();
+              if (!/^\d{4}$/.test(p1)) { showToast('半角数字4桁で入力してください'); return; }
+              if (p1 !== p2) { showToast('確認用パスコードが一致しません'); return; }
+              state.settings.pinHash = sha256('kakeibo_final_salt_' + p1);
+              saveState(); closeModal(); renderSettings();
+              showToast('パスコードを設定しました');
+            }
+          }
+        ]
+      });
+    }
+
+    function confirmRemovePin() {
+      openModal({
+        title: 'パスコードロックを解除しますか？',
+        body: '次回からパスコードなしで開けるようになります。',
+        actions: [
+          { label: 'キャンセル', cls: 'btn btn-outline btn-sm', onClick: closeModal },
+          { label: '解除する', cls: 'btn btn-danger btn-sm', onClick: () => { state.settings.pinHash = null; saveState(); closeModal(); renderSettings(); showToast('ロックを解除しました'); } }
+        ]
+      });
+    }
+
+    function lockNow(silent) {
+      if (!state.settings.pinHash) return;
+      clearImageMemory(false);
+      pinBuf = '';
+      renderPinDots();
+      document.getElementById('lock-msg').textContent = '4桁のパスコードを入力してください';
+      document.getElementById('lock-screen').classList.remove('hidden');
+      if (!silent) showToast('ロックしました');
+    }
+
+    function renderPinDots() {
+      document.querySelectorAll('#lock-dots .pin-dot').forEach((d, i) => d.classList.toggle('filled', i < pinBuf.length));
+    }
+
+    function pressPin(d) {
+      if (pinBuf.length >= 4) return;
+      pinBuf += d;
+      renderPinDots();
+      if (pinBuf.length === 4) {
+        if (sha256('kakeibo_final_salt_' + pinBuf) === state.settings.pinHash) {
+          document.getElementById('lock-screen').classList.add('hidden');
+          pinBuf = ''; renderPinDots(); resetIdle();
+        } else {
+          document.getElementById('lock-msg').textContent = 'パスコードが違います';
+          pinBuf = ''; setTimeout(renderPinDots, 180);
+        }
+      }
+    }
+    function clearPin() { pinBuf = ''; renderPinDots(); }
+    function backPin() { pinBuf = pinBuf.slice(0, -1); renderPinDots(); }
+
+    function resetIdle() {
+      clearTimeout(idleTimer);
+      if (!state.settings.pinHash || !state.settings.autoLock) return;
+      idleTimer = setTimeout(() => lockNow(true), 5 * 60 * 1000);
+    }
+
+    async function runStorageDiagnostic() {
+      let lsTest = 'NG（書き込み不可）';
+      try {
+        localStorage.setItem('__diag__', 'ok');
+        if (localStorage.getItem('__diag__') === 'ok') lsTest = 'OK（正常）';
+        localStorage.removeItem('__diag__');
+      } catch (e) {}
+
+      const idbTest = (await idbPut(state)) ? 'OK（正常）' : 'NG（書き込み不可）';
+      const standalone = (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches)
+        ? 'ホーム画面アプリ（PWA）' : (isTempEnv ? '一時プレビュー枠（閉じると消える可能性あり）' : '通常ブラウザ');
+
+      document.getElementById('diag-result').innerHTML = `
+        <div><strong>起動モード：</strong>${esc(standalone)}</div>
+        <div><strong>localStorage：</strong>${esc(lsTest)}</div>
+        <div><strong>IndexedDB：</strong>${esc(idbTest)}</div>
+        <div style="margin-top:4px;color:var(--terra-dark);">※両方OKで通常ブラウザまたはPWA起動なら、閉じてもデータは残ります。</div>
+      `;
+      showToast('保存環境チェックが完了しました');
+    }
+
+    function exportBackupJSON() {
+      const d = new Date();
+      const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+      downloadFile(`kakeibo_2026_backup_${stamp}.json`, JSON.stringify(state, null, 2), 'application/json');
+      showToast('JSONバックアップを保存しました');
+    }
+
+    function importBackupJSON(e) {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const p = JSON.parse(String(r.result || ''));
+          if (!p || !p.months || !p.months[1]) { showToast('バックアップ形式が正しくありません'); return; }
+          state = normalizeState(p);
+          saveState(); syncDateDefaults(); renderAll();
+          showToast('バックアップから復元しました');
+        } catch (err) {
+          showToast('JSONの読み込みに失敗しました');
+        }
+      };
+      r.readAsText(f, 'utf-8');
+    }
+
+    function confirmWipe1() {
+      openModal({
+        title: '全データの完全消去（1/2）',
+        body: '2026年の全データ・カスタム項目・パスコードを端末から完全に消去します。',
+        actions: [
+          { label: 'キャンセル', cls: 'btn btn-outline btn-sm', onClick: closeModal },
+          { label: '次へ', cls: 'btn btn-danger btn-sm', onClick: confirmWipe2 }
+        ]
+      });
+    }
+
+    function confirmWipe2() {
+      openModal({
+        title: '最終確認（2/2）',
+        body: '本当によろしいですか？この操作は元に戻せません。',
+        actions: [
+          { label: 'やめる', cls: 'btn btn-outline btn-sm', onClick: closeModal },
+          {
+            label: '完全に消去する',
+            cls: 'btn btn-danger btn-sm',
+            onClick: async () => {
+              try { localStorage.removeItem(LS_KEY); } catch (e) {}
+              await idbClear();
+              clearImageMemory(false);
+              staging = [];
+              state = createInitialState();
+              saveState(); closeModal(); syncDateDefaults(); renderAll();
+              showToast('すべてのデータを完全消去しました');
+            }
+          }
+        ]
+      });
+    }
+
+    // ==================== 起動処理 ====================
+    async function init() {
+      detectTempEnv();
+      const idbData = await idbGet();
+      if (idbData && idbData.months) {
+        const hasLS = Object.values(state.months).some(md => md.txs.length > 0 || md.incomes.some(x => x.amount > 0) || md.fixed.some(x => x.amount > 0));
+        if (!hasLS || (idbData.updatedAt || 0) > (state.updatedAt || 0)) {
+          state = normalizeState(idbData);
+          try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+      } else {
+        idbPut(state);
+      }
+
+      syncDateDefaults();
+      renderAll();
+      updateSaveBadge(lsOk || idbOk);
+
+      if (state.settings.pinHash) lockNow(true);
+      ['click', 'touchstart', 'keydown', 'input'].forEach(ev => document.addEventListener(ev, resetIdle, { passive: true }));
+      resetIdle();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
