@@ -784,256 +784,6 @@
       text-overflow: ellipsis;
     }
     .toast.show { opacity: 1; }
-
-    /* ==================== A4横PDF出力専用スタイル ==================== */
-    #pdf-print-root {
-      display: none;
-    }
-
-    @page {
-      size: A4 landscape;
-      margin: 8mm;
-    }
-
-    @media print {
-      html, body {
-        background: #FAF5F0 !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        min-height: auto !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-
-      .app-header,
-      .container,
-      .bottom-nav,
-      .lock-screen,
-      .modal-overlay,
-      .toast {
-        display: none !important;
-      }
-
-      #pdf-print-root {
-        display: block !important;
-        width: 100%;
-        color: var(--text);
-        font-size: 11px;
-        line-height: 1.35;
-      }
-
-      .pdf-page {
-        background: #FAF5F0 !important;
-        padding: 2mm;
-      }
-
-      .pdf-page-break {
-        page-break-before: always;
-        break-before: page;
-      }
-
-      .pdf-top-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding-bottom: 6px;
-        margin-bottom: 8px;
-        border-bottom: 1.5px solid var(--border-strong);
-      }
-
-      .pdf-top-brand {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .pdf-badge {
-        background: linear-gradient(135deg, var(--terra-light), var(--terra)) !important;
-        color: #fff !important;
-        font-weight: 800;
-        font-size: 11px;
-        padding: 3px 8px;
-        border-radius: 8px;
-      }
-
-      .pdf-title {
-        font-size: 15px;
-        font-weight: 800;
-        margin: 0;
-        color: var(--text);
-      }
-
-      .pdf-meta {
-        font-size: 10px;
-        color: var(--muted);
-        font-weight: 700;
-      }
-
-      .pdf-card {
-        background: #FFFFFF !important;
-        border: 1px solid var(--border) !important;
-        border-radius: 10px;
-        overflow: hidden;
-        break-inside: avoid;
-      }
-
-      .pdf-card-head {
-        background: linear-gradient(180deg, var(--terra-light), var(--terra)) !important;
-        color: #fff !important;
-        padding: 5px 10px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        font-size: 11.5px;
-        font-weight: 700;
-      }
-
-      .pdf-card-sub {
-        background: var(--peach) !important;
-        color: var(--text) !important;
-        font-size: 10px;
-        font-weight: 700;
-        padding: 4px 9px;
-        border-bottom: 1px solid var(--border);
-      }
-
-      .pdf-sum-grid-5 {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 1px;
-        background: var(--border) !important;
-      }
-
-      .pdf-sum-grid-4 {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 1px;
-        background: var(--border) !important;
-      }
-
-      .pdf-sum-cell {
-        background: #fff !important;
-        padding: 7px 9px;
-      }
-
-      .pdf-sum-cell.hl {
-        background: var(--cream) !important;
-      }
-
-      .pdf-sum-lbl {
-        font-size: 9.5px;
-        font-weight: 700;
-        color: var(--muted);
-      }
-
-      .pdf-sum-val {
-        font-size: 14px;
-        font-weight: 800;
-        margin-top: 2px;
-      }
-
-      .pdf-cols-sheet {
-        display: grid;
-        grid-template-columns: 0.92fr 1.28fr;
-        gap: 9px;
-        margin-top: 9px;
-        align-items: start;
-      }
-
-      .pdf-cols-annual {
-        display: grid;
-        grid-template-columns: 1.25fr 0.95fr;
-        gap: 9px;
-        margin-top: 9px;
-        align-items: start;
-      }
-
-      .pdf-col-stack {
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
-      }
-
-      .pdf-row-2 {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 6px;
-        align-items: center;
-        padding: 4px 9px;
-        border-bottom: 1px solid var(--border);
-        font-size: 10.5px;
-      }
-
-      .pdf-row-4 {
-        display: grid;
-        grid-template-columns: 1.15fr 0.9fr 0.9fr 0.95fr;
-        gap: 6px;
-        align-items: center;
-      }
-
-      .pdf-var-row {
-        padding: 4.5px 9px;
-        border-bottom: 1px solid var(--border);
-        font-size: 10.5px;
-      }
-
-      .pdf-total-bar {
-        background: var(--peach-soft) !important;
-        border-top: 1.5px solid rgba(166, 110, 67, 0.4);
-        padding: 6px 9px;
-        font-weight: 800;
-        font-size: 11px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-
-      .pdf-total-bar.pdf-row-4 {
-        display: grid;
-      }
-
-      .pdf-mini-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 9.5px;
-      }
-
-      .pdf-mini-table th {
-        background: var(--peach) !important;
-        color: var(--text) !important;
-        font-weight: 700;
-        padding: 3.5px 5px;
-        border-bottom: 1px solid var(--border);
-        text-align: right;
-      }
-
-      .pdf-mini-table th:first-child {
-        text-align: left;
-      }
-
-      .pdf-mini-table td {
-        padding: 3px 5px;
-        border-bottom: 1px solid var(--border);
-        text-align: right;
-      }
-
-      .pdf-mini-table td:first-child {
-        text-align: left;
-        font-weight: 700;
-      }
-
-      .pdf-mini-table tr.pdf-active-m td {
-        background: var(--peach-soft) !important;
-      }
-
-      .pdf-bd-item {
-        margin-bottom: 5.5px;
-      }
-
-      .pdf-bd-item:last-child {
-        margin-bottom: 0;
-      }
-    }
   </style>
 </head>
 <body>
@@ -1556,9 +1306,6 @@
 
   <!-- ==================== トースト ==================== -->
   <div id="toast" class="toast">保存しました</div>
-
-  <!-- ==================== A4横PDF出力用（画面非表示） ==================== -->
-  <div id="pdf-print-root" aria-hidden="true"></div>
 
   <script>
     /* ==========================================================================
@@ -2979,313 +2726,608 @@
       });
     }
 
-    // ==================== A4横PDF出力（完全オフライン・デザイン維持） ====================
-    function buildSvgProgressBar(pct, color) {
-      const w = Math.max(0, Math.min(100, Number(pct) || 0));
-      return `
-        <svg viewBox="0 0 100 4" preserveAspectRatio="none" style="width:100%;height:5px;display:block;margin-top:3px;border-radius:99px;overflow:hidden;">
-          <rect x="0" y="0" width="100" height="4" rx="2" fill="#FAF5F0"></rect>
-          ${w > 0 ? `<rect x="0" y="0" width="${w.toFixed(1)}" height="4" rx="2" fill="${color}"></rect>` : ''}
-        </svg>
-      `;
+    // ==================== A4横PDF直接生成（PWA対応・完全オフライン） ====================
+    const PDF_W = 842;
+    const PDF_H = 595;
+    const PDF_SCALE = 2;
+    const PDF_FONT = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif';
+    const PDF_C = {
+      terra: '#A66E43', terraLight: '#BC8458', terraDark: '#865530',
+      peach: '#FCD0BA', peachSoft: '#FDE7DC', cream: '#FFF9F5',
+      bg: '#FAF5F0', card: '#FFFFFF', border: '#E8DCD3', borderStrong: '#D6C3B5',
+      text: '#2D231E', muted: '#786B63', green: '#16794B', red: '#C83232', coral: '#E59C7A'
+    };
+
+    function pdfRoundPath(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
     }
 
-    function buildAnnualSvgChart(list, activeMonth) {
-      const maxV = Math.max(100000, ...list.map(x => Math.max(x.incTotal, x.expTotal)));
-      const colW = 42;
-      const chartH = 92;
-      const totalW = colW * 12;
-      const bars = list.map((x, idx) => {
-        const bx = idx * colW;
-        const ih = Math.max(2, Math.round((x.incTotal / maxV) * (chartH - 10)));
-        const eh = Math.max(2, Math.round((x.expTotal / maxV) * (chartH - 10)));
-        const isAct = x.m === activeMonth;
-        return `
-          <g transform="translate(${bx},0)">
-            ${isAct ? `<rect x="3" y="2" width="36" height="${chartH + 15}" rx="5" fill="#FDE7DC"></rect>` : ''}
-            <rect x="9" y="${chartH - ih}" width="10" height="${ih}" rx="2" fill="#A66E43"></rect>
-            <rect x="22" y="${chartH - eh}" width="10" height="${eh}" rx="2" fill="#FCD0BA" stroke="#BC8458" stroke-width="0.8"></rect>
-            <text x="21" y="${chartH + 13}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${isAct ? '#865530' : '#786B63'}">${x.m}月</text>
-          </g>
-        `;
-      }).join('');
-
-      return `
-        <svg viewBox="0 0 ${totalW} ${chartH + 20}" style="width:100%;height:112px;display:block;">
-          <line x1="0" y1="${chartH}" x2="${totalW}" y2="${chartH}" stroke="#E8DCD3" stroke-width="1"></line>
-          ${bars}
-        </svg>
-      `;
+    function pdfFont(size, weight = 400) {
+      return `${weight} ${size}px ${PDF_FONT}`;
     }
 
-    function buildA4ReportHTML() {
+    function pdfTrunc(ctx, text, maxW) {
+      const s = String(text ?? '');
+      if (ctx.measureText(s).width <= maxW) return s;
+      let out = s;
+      while (out.length > 1 && ctx.measureText(out + '…').width > maxW) out = out.slice(0, -1);
+      return out + '…';
+    }
+
+    function pdfCreateCanvas() {
+      const cv = document.createElement('canvas');
+      cv.width = PDF_W * PDF_SCALE;
+      cv.height = PDF_H * PDF_SCALE;
+      const ctx = cv.getContext('2d');
+      ctx.scale(PDF_SCALE, PDF_SCALE);
+      ctx.fillStyle = PDF_C.bg;
+      ctx.fillRect(0, 0, PDF_W, PDF_H);
+      ctx.textBaseline = 'middle';
+      return { cv, ctx };
+    }
+
+    function pdfDrawTopBar(ctx, titleText, metaText) {
+      const g = ctx.createLinearGradient(24, 18, 66, 38);
+      g.addColorStop(0, PDF_C.terraLight);
+      g.addColorStop(1, PDF_C.terra);
+      pdfRoundPath(ctx, 24, 18, 42, 20, 6);
+      ctx.fillStyle = g;
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = pdfFont(11, 800);
+      ctx.textAlign = 'center';
+      ctx.fillText('2026', 45, 28.5);
+
+      ctx.fillStyle = PDF_C.text;
+      ctx.font = pdfFont(15, 800);
+      ctx.textAlign = 'left';
+      ctx.fillText(titleText, 74, 28.5);
+
+      ctx.fillStyle = PDF_C.muted;
+      ctx.font = pdfFont(10, 700);
+      ctx.textAlign = 'right';
+      ctx.fillText(metaText, PDF_W - 24, 29);
+
+      ctx.strokeStyle = PDF_C.borderStrong;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(24, 46);
+      ctx.lineTo(PDF_W - 24, 46);
+      ctx.stroke();
+    }
+
+    function pdfBeginCard(ctx, x, y, w, h, title, rightText = '') {
+      ctx.save();
+      pdfRoundPath(ctx, x, y, w, h, 10);
+      ctx.fillStyle = PDF_C.card;
+      ctx.fill();
+      ctx.clip();
+
+      const g = ctx.createLinearGradient(x, y, x, y + 23);
+      g.addColorStop(0, PDF_C.terraLight);
+      g.addColorStop(1, PDF_C.terra);
+      ctx.fillStyle = g;
+      ctx.fillRect(x, y, w, 23);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = pdfFont(11.5, 700);
+      ctx.textAlign = 'left';
+      ctx.fillText(title, x + 10, y + 12);
+
+      if (rightText) {
+        ctx.font = pdfFont(9.5, 700);
+        ctx.textAlign = 'right';
+        ctx.fillText(rightText, x + w - 10, y + 12);
+      }
+      return y + 23;
+    }
+
+    function pdfEndCard(ctx, x, y, w, h) {
+      ctx.restore();
+      pdfRoundPath(ctx, x, y, w, h, 10);
+      ctx.strokeStyle = PDF_C.border;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    function pdfDrawBar(ctx, x, y, w, h, pct, color) {
+      pdfRoundPath(ctx, x, y, w, h, h / 2);
+      ctx.fillStyle = PDF_C.bg;
+      ctx.fill();
+      const fw = Math.max(0, Math.min(w, w * (pct / 100)));
+      if (fw > 0.5) {
+        pdfRoundPath(ctx, x, y, fw, h, h / 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+    }
+
+    function renderPdfPage1Canvas() {
       const m = state.activeMonth;
       const md = state.months[m];
       const s = calcSummary(m);
       const now = new Date();
       const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} 出力`;
+      const { cv, ctx } = pdfCreateCanvas();
 
-      const incomeRowsHtml = md.incomes.map(x => `
-        <div class="pdf-row-2 tabular">
-          <div style="font-weight:700;">${esc(x.name)}</div>
-          <div style="font-weight:800;">${fmtYen(x.amount)}</div>
-        </div>
-      `).join('');
+      pdfDrawTopBar(ctx, `セキュア家計簿｜2026年${m}月 収支レポート`, dateStr);
 
-      const fixedRowsHtml = md.fixed.map(x => {
-        const txP = s.fixTxMap[x.name] || 0;
-        const totalAmt = (x.amount || 0) + txP;
-        return `
-          <div class="pdf-row-2 tabular">
-            <div>
-              <span style="font-weight:700;">${esc(x.name)}</span>
-              ${txP > 0 ? `<span style="font-size:9px;color:var(--terra-dark);font-weight:700;margin-left:4px;">(明細 +${fmtYen(txP)})</span>` : ''}
-            </div>
-            <div style="font-weight:800;">${fmtYen(totalAmt)}</div>
-          </div>
-        `;
-      }).join('');
+      // 月間サマリーカード
+      const sx = 24, sy = 54, sw = 794, sh = 70;
+      const sBodyY = pdfBeginCard(ctx, sx, sy, sw, sh, `2026年${m}月 収支サマリー`, 'A4横レポート');
+      const cells = [
+        { lbl: '収入合計', val: fmtYen(s.incTotal), col: PDF_C.text, hl: false },
+        { lbl: '支出合計', val: fmtYen(s.expTotal), col: PDF_C.text, hl: false },
+        { lbl: '固定費合計', val: fmtYen(s.fixTotal), col: PDF_C.text, hl: false },
+        { lbl: '変動費合計', val: fmtYen(s.varTotal), col: PDF_C.text, hl: false },
+        { lbl: `今月の収支（貯蓄率 ${s.rate.toFixed(1)}%）`, val: fmtSignedYen(s.balance), col: s.balance >= 0 ? PDF_C.green : PDF_C.red, hl: true }
+      ];
+      const cw = sw / 5;
+      cells.forEach((c, i) => {
+        const cx = sx + i * cw;
+        if (c.hl) {
+          ctx.fillStyle = PDF_C.cream;
+          ctx.fillRect(cx, sBodyY, cw, sh - 23);
+        }
+        if (i > 0) {
+          ctx.strokeStyle = PDF_C.border;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx, sBodyY);
+          ctx.lineTo(cx, sy + sh);
+          ctx.stroke();
+        }
+        ctx.textAlign = 'left';
+        ctx.fillStyle = PDF_C.muted;
+        ctx.font = pdfFont(9.5, 700);
+        ctx.fillText(c.lbl, cx + 10, sBodyY + 14);
+        ctx.fillStyle = c.col;
+        ctx.font = pdfFont(14.5, 800);
+        ctx.fillText(c.val, cx + 10, sBodyY + 33);
+      });
+      pdfEndCard(ctx, sx, sy, sw, sh);
 
-      const varRowsHtml = md.variable.map(x => {
-        const info = s.varMap[x.name] || { actual: 0 };
-        const diff = (x.budget || 0) - info.actual;
-        const pct = x.budget > 0 ? Math.min(100, Math.round((info.actual / x.budget) * 100)) : 0;
-        const over = x.budget > 0 && info.actual > x.budget;
-        const diffHtml = (x.budget > 0 || info.actual > 0)
-          ? `<span class="${diff >= 0 ? 'text-green' : 'text-red'}" style="font-weight:800;">${fmtSignedYen(diff)}</span>`
-          : '<span class="text-muted">—</span>';
-        return `
-          <div class="pdf-var-row">
-            <div class="pdf-row-4 tabular">
-              <div style="font-weight:700;">${esc(x.name)}</div>
-              <div style="text-align:right;color:var(--muted);">${x.budget > 0 ? fmtYen(x.budget) : '—'}</div>
-              <div style="text-align:right;font-weight:800;">${fmtYen(info.actual)}</div>
-              <div style="text-align:right;">${diffHtml}</div>
-            </div>
-            ${x.budget > 0 ? buildSvgProgressBar(pct, over ? '#C83232' : '#A66E43') : ''}
-          </div>
-        `;
-      }).join('');
+      // 下段2カラム
+      const topY = 134;
+      const availH = PDF_H - 22 - topY;
+      const lx = 24, lw = 348;
+      const rx = 384, rw = 434;
 
-      const varDiffTotal = s.varBudget - s.varTotal;
-      const varDiffTotalHtml = (s.varBudget > 0 || s.varTotal > 0) ? fmtSignedYen(varDiffTotal) : '¥0';
+      const leftOverhead = 65 * 2 + 10;
+      const leftRowsCnt = Math.max(1, md.incomes.length + md.fixed.length);
+      const lRowH = Math.min(22, Math.max(13, Math.floor((availH - leftOverhead) / leftRowsCnt)));
+      const lFont = lRowH >= 18 ? 10.5 : 9.5;
+
+      // 収入カード
+      const incH = 23 + 18 + md.incomes.length * lRowH + 24;
+      let cy = pdfBeginCard(ctx, lx, topY, lw, incH, '収入');
+      ctx.fillStyle = PDF_C.peach;
+      ctx.fillRect(lx, cy, lw, 18);
+      ctx.fillStyle = PDF_C.text;
+      ctx.font = pdfFont(9.5, 700);
+      ctx.textAlign = 'left'; ctx.fillText('項目', lx + 10, cy + 9.5);
+      ctx.textAlign = 'right'; ctx.fillText('金額', lx + lw - 10, cy + 9.5);
+      cy += 18;
+      md.incomes.forEach(item => {
+        ctx.fillStyle = PDF_C.text;
+        ctx.font = pdfFont(lFont, 700);
+        ctx.textAlign = 'left';
+        ctx.fillText(pdfTrunc(ctx, item.name, lw - 120), lx + 10, cy + lRowH / 2);
+        ctx.font = pdfFont(lFont, 800);
+        ctx.textAlign = 'right';
+        ctx.fillText(fmtYen(item.amount), lx + lw - 10, cy + lRowH / 2);
+        ctx.strokeStyle = PDF_C.border;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(lx, cy + lRowH); ctx.lineTo(lx + lw, cy + lRowH); ctx.stroke();
+        cy += lRowH;
+      });
+      ctx.fillStyle = PDF_C.peachSoft;
+      ctx.fillRect(lx, cy, lw, 24);
+      ctx.fillStyle = PDF_C.text;
+      ctx.font = pdfFont(11, 800);
+      ctx.textAlign = 'left'; ctx.fillText('収入合計', lx + 10, cy + 12.5);
+      ctx.textAlign = 'right'; ctx.fillText(fmtYen(s.incTotal), lx + lw - 10, cy + 12.5);
+      pdfEndCard(ctx, lx, topY, lw, incH);
+
+      // 固定費カード
+      const fixY = topY + incH + 10;
+      const fixH = 23 + 18 + md.fixed.length * lRowH + 24;
+      cy = pdfBeginCard(ctx, lx, fixY, lw, fixH, '固定費');
+      ctx.fillStyle = PDF_C.peach;
+      ctx.fillRect(lx, cy, lw, 18);
+      ctx.fillStyle = PDF_C.text;
+      ctx.font = pdfFont(9.5, 700);
+      ctx.textAlign = 'left'; ctx.fillText('項目', lx + 10, cy + 9.5);
+      ctx.textAlign = 'right'; ctx.fillText('金額', lx + lw - 10, cy + 9.5);
+      cy += 18;
+      md.fixed.forEach(item => {
+        const txP = s.fixTxMap[item.name] || 0;
+        const tot = (item.amount || 0) + txP;
+        const label = txP > 0 ? `${item.name} (明細+${fmtYen(txP)})` : item.name;
+        ctx.fillStyle = PDF_C.text;
+        ctx.font = pdfFont(lFont, 700);
+        ctx.textAlign = 'left';
+        ctx.fillText(pdfTrunc(ctx, label, lw - 115), lx + 10, cy + lRowH / 2);
+        ctx.font = pdfFont(lFont, 800);
+        ctx.textAlign = 'right';
+        ctx.fillText(fmtYen(tot), lx + lw - 10, cy + lRowH / 2);
+        ctx.strokeStyle = PDF_C.border;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(lx, cy + lRowH); ctx.lineTo(lx + lw, cy + lRowH); ctx.stroke();
+        cy += lRowH;
+      });
+      ctx.fillStyle = PDF_C.peachSoft;
+      ctx.fillRect(lx, cy, lw, 24);
+      ctx.fillStyle = PDF_C.text;
+      ctx.font = pdfFont(11, 800);
+      ctx.textAlign = 'left'; ctx.fillText('固定費合計', lx + 10, cy + 12.5);
+      ctx.textAlign = 'right'; ctx.fillText(fmtYen(s.fixTotal), lx + lw - 10, cy + 12.5);
+      pdfEndCard(ctx, lx, fixY, lw, fixH);
+
+      // 変動費カード
+      const vCnt = Math.max(1, md.variable.length);
+      const vRowH = Math.min(34, Math.max(20, Math.floor((availH - 65) / vCnt)));
+      const vH = 23 + 18 + md.variable.length * vRowH + 24;
+      const vFont = vRowH >= 26 ? 10.5 : 9.5;
+      cy = pdfBeginCard(ctx, rx, topY, rw, vH, '変動費（予算・金額・差額）');
+      ctx.fillStyle = PDF_C.peach;
+      ctx.fillRect(rx, cy, rw, 18);
+      ctx.fillStyle = PDF_C.text;
+      ctx.font = pdfFont(9.5, 700);
+      ctx.textAlign = 'left'; ctx.fillText('項目', rx + 10, cy + 9.5);
+      ctx.textAlign = 'right';
+      ctx.fillText('予算', rx + 230, cy + 9.5);
+      ctx.fillText('金額', rx + 328, cy + 9.5);
+      ctx.fillText('差額', rx + rw - 10, cy + 9.5);
+      cy += 18;
+      md.variable.forEach(item => {
+        const info = s.varMap[item.name] || { actual: 0 };
+        const diff = (item.budget || 0) - info.actual;
+        const pct = item.budget > 0 ? Math.min(100, Math.round((info.actual / item.budget) * 100)) : 0;
+        const over = item.budget > 0 && info.actual > item.budget;
+        const textY = item.budget > 0 ? (cy + vRowH * 0.4) : (cy + vRowH * 0.5);
+
+        ctx.fillStyle = PDF_C.text;
+        ctx.font = pdfFont(vFont, 700);
+        ctx.textAlign = 'left';
+        ctx.fillText(pdfTrunc(ctx, item.name, 130), rx + 10, textY);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = PDF_C.muted;
+        ctx.font = pdfFont(vFont, 600);
+        ctx.fillText(item.budget > 0 ? fmtYen(item.budget) : '—', rx + 230, textY);
+
+        ctx.fillStyle = PDF_C.text;
+        ctx.font = pdfFont(vFont, 800);
+        ctx.fillText(fmtYen(info.actual), rx + 328, textY);
+
+        if (item.budget > 0 || info.actual > 0) {
+          ctx.fillStyle = diff >= 0 ? PDF_C.green : PDF_C.red;
+          ctx.font = pdfFont(vFont, 800);
+          ctx.fillText(fmtSignedYen(diff), rx + rw - 10, textY);
+        } else {
+          ctx.fillStyle = PDF_C.muted;
+          ctx.font = pdfFont(vFont, 600);
+          ctx.fillText('—', rx + rw - 10, textY);
+        }
+
+        if (item.budget > 0) {
+          pdfDrawBar(ctx, rx + 10, cy + vRowH - 8, rw - 20, 4.5, pct, over ? PDF_C.red : PDF_C.terra);
+        }
+
+        ctx.strokeStyle = PDF_C.border;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(rx, cy + vRowH); ctx.lineTo(rx + rw, cy + vRowH); ctx.stroke();
+        cy += vRowH;
+      });
+      const vDiffTot = s.varBudget - s.varTotal;
+      ctx.fillStyle = PDF_C.peachSoft;
+      ctx.fillRect(rx, cy, rw, 24);
+      ctx.fillStyle = PDF_C.text;
+      ctx.font = pdfFont(10.5, 800);
+      ctx.textAlign = 'left'; ctx.fillText('合計', rx + 10, cy + 12.5);
+      ctx.textAlign = 'right';
+      ctx.fillText(fmtYen(s.varBudget), rx + 230, cy + 12.5);
+      ctx.fillText(fmtYen(s.varTotal), rx + 328, cy + 12.5);
+      ctx.fillStyle = vDiffTot >= 0 ? PDF_C.green : PDF_C.red;
+      ctx.fillText((s.varBudget > 0 || s.varTotal > 0) ? fmtSignedYen(vDiffTot) : '¥0', rx + rw - 10, cy + 12.5);
+      pdfEndCard(ctx, rx, topY, rw, vH);
+
+      return cv;
+    }
+
+    function renderPdfPage2Canvas() {
+      const m = state.activeMonth;
+      const now = new Date();
+      const dateStr = `選択月：${m}月 ／ ${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} 出力`;
+      const { cv, ctx } = pdfCreateCanvas();
+
+      pdfDrawTopBar(ctx, 'セキュア家計簿｜2026年 年間分析', dateStr);
 
       let yInc = 0, yExp = 0;
       const annualList = [];
-      const yearBdMap = {};
+      const bdMap = {};
       for (let mo = 1; mo <= 12; mo++) {
         const ms = calcSummary(mo);
         annualList.push({ m: mo, ...ms });
         yInc += ms.incTotal;
         yExp += ms.expTotal;
-
         const mData = state.months[mo];
         mData.fixed.forEach(f => {
           const a = (f.amount || 0) + (ms.fixTxMap[f.name] || 0);
-          if (a > 0) yearBdMap['[固定] ' + f.name] = (yearBdMap['[固定] ' + f.name] || 0) + a;
+          if (a > 0) bdMap['[固定] ' + f.name] = (bdMap['[固定] ' + f.name] || 0) + a;
         });
         mData.variable.forEach(v => {
           const a = (ms.varMap[v.name] || { actual: 0 }).actual;
-          if (a > 0) yearBdMap[v.name] = (yearBdMap[v.name] || 0) + a;
+          if (a > 0) bdMap[v.name] = (bdMap[v.name] || 0) + a;
         });
       }
       const yBal = yInc - yExp;
       const yRate = yInc > 0 ? (yBal / yInc) * 100 : 0;
 
-      const annualTableRows = annualList.map(x => `
-        <tr class="${x.m === m ? 'pdf-active-m' : ''}">
-          <td>${x.m}月</td>
-          <td class="tabular">${fmtYen(x.incTotal)}</td>
-          <td class="tabular">${fmtYen(x.expTotal)}</td>
-          <td class="tabular ${x.balance >= 0 ? 'text-green' : 'text-red'}" style="font-weight:800;">${fmtSignedYen(x.balance)}</td>
-          <td class="tabular text-terra">${x.rate.toFixed(1)}%</td>
-        </tr>
-      `).join('');
+      // 年間サマリーカード
+      const sx = 24, sy = 54, sw = 794, sh = 70;
+      const sBodyY = pdfBeginCard(ctx, sx, sy, sw, sh, '2026年 年間サマリー');
+      const cells = [
+        { lbl: '年間収入累計', val: fmtYen(yInc), col: PDF_C.text, hl: false },
+        { lbl: '年間支出累計', val: fmtYen(yExp), col: PDF_C.text, hl: false },
+        { lbl: '年間収支累計', val: fmtSignedYen(yBal), col: yBal >= 0 ? PDF_C.green : PDF_C.red, hl: true },
+        { lbl: '年間平均貯蓄率', val: yRate.toFixed(1) + '%', col: PDF_C.terraDark, hl: false }
+      ];
+      const cw = sw / 4;
+      cells.forEach((c, i) => {
+        const cx = sx + i * cw;
+        if (c.hl) {
+          ctx.fillStyle = PDF_C.cream;
+          ctx.fillRect(cx, sBodyY, cw, sh - 23);
+        }
+        if (i > 0) {
+          ctx.strokeStyle = PDF_C.border;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(cx, sBodyY); ctx.lineTo(cx, sy + sh); ctx.stroke();
+        }
+        ctx.textAlign = 'left';
+        ctx.fillStyle = PDF_C.muted;
+        ctx.font = pdfFont(9.5, 700);
+        ctx.fillText(c.lbl, cx + 12, sBodyY + 14);
+        ctx.fillStyle = c.col;
+        ctx.font = pdfFont(15, 800);
+        ctx.fillText(c.val, cx + 12, sBodyY + 33);
+      });
+      pdfEndCard(ctx, sx, sy, sw, sh);
 
-      const bdEntries = Object.entries(yearBdMap).sort((a, b) => b[1] - a[1]);
-      const bdTotal = bdEntries.reduce((acc, [, a]) => acc + a, 0);
-      const bdHtml = bdEntries.length
-        ? bdEntries.slice(0, 14).map(([name, amt]) => {
-            const pct = bdTotal > 0 ? (amt / bdTotal) * 100 : 0;
-            const barColor = name.startsWith('[固定]') ? '#A66E43' : '#E59C7A';
-            return `
-              <div class="pdf-bd-item">
-                <div style="display:flex;justify-content:space-between;font-size:10px;gap:6px;">
-                  <span style="font-weight:700;">${esc(name)}</span>
-                  <span class="tabular"><strong>${fmtYen(amt)}</strong> <span class="text-muted">(${pct.toFixed(1)}%)</span></span>
-                </div>
-                ${buildSvgProgressBar(pct, barColor)}
-              </div>
-            `;
-          }).join('')
-        : `<p style="text-align:center;color:var(--muted);font-size:11px;margin:18px 0;">支出データがありません</p>`;
+      const topY = 134;
+      const lx = 24, lw = 452;
+      const rx = 488, rw = 330;
 
-      return `
-        <div class="pdf-page">
-          <div class="pdf-top-bar">
-            <div class="pdf-top-brand">
-              <span class="pdf-badge">2026</span>
-              <h1 class="pdf-title">セキュア家計簿｜2026年${m}月 収支レポート</h1>
-            </div>
-            <div class="pdf-meta tabular">${esc(dateStr)}</div>
-          </div>
+      // 左上：月別棒グラフ
+      const chartCardH = 152;
+      let cy = pdfBeginCard(ctx, lx, topY, lw, chartCardH, '月別 収入・支出比較', '■ 収入（茶） ／ ■ 支出（桃）');
+      const maxV = Math.max(100000, ...annualList.map(x => Math.max(x.incTotal, x.expTotal)));
+      const baseY = topY + chartCardH - 22;
+      const maxBarH = 92;
+      const colW = (lw - 20) / 12;
 
-          <div class="pdf-card">
-            <div class="pdf-card-head">
-              <span>2026年${m}月 収支サマリー</span>
-              <span style="font-size:10px;opacity:0.9;">A4横レポート</span>
-            </div>
-            <div class="pdf-sum-grid-5 tabular">
-              <div class="pdf-sum-cell">
-                <div class="pdf-sum-lbl">収入合計</div>
-                <div class="pdf-sum-val">${fmtYen(s.incTotal)}</div>
-              </div>
-              <div class="pdf-sum-cell">
-                <div class="pdf-sum-lbl">支出合計</div>
-                <div class="pdf-sum-val">${fmtYen(s.expTotal)}</div>
-              </div>
-              <div class="pdf-sum-cell">
-                <div class="pdf-sum-lbl">固定費合計</div>
-                <div class="pdf-sum-val">${fmtYen(s.fixTotal)}</div>
-              </div>
-              <div class="pdf-sum-cell">
-                <div class="pdf-sum-lbl">変動費合計</div>
-                <div class="pdf-sum-val">${fmtYen(s.varTotal)}</div>
-              </div>
-              <div class="pdf-sum-cell hl">
-                <div class="pdf-sum-lbl">今月の収支（貯蓄率 ${s.rate.toFixed(1)}%）</div>
-                <div class="pdf-sum-val ${s.balance >= 0 ? 'text-green' : 'text-red'}">${fmtSignedYen(s.balance)}</div>
-              </div>
-            </div>
-          </div>
+      ctx.strokeStyle = PDF_C.border;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(lx + 10, baseY); ctx.lineTo(lx + lw - 10, baseY); ctx.stroke();
 
-          <div class="pdf-cols-sheet">
-            <div class="pdf-col-stack">
-              <div class="pdf-card">
-                <div class="pdf-card-head"><span>収入</span></div>
-                <div class="pdf-card-sub" style="display:flex;justify-content:space-between;">
-                  <span>項目</span><span>金額</span>
-                </div>
-                ${incomeRowsHtml}
-                <div class="pdf-total-bar tabular">
-                  <span>収入合計</span>
-                  <span>${fmtYen(s.incTotal)}</span>
-                </div>
-              </div>
+      annualList.forEach((x, idx) => {
+        const bx = lx + 10 + idx * colW;
+        const isAct = x.m === m;
+        if (isAct) {
+          pdfRoundPath(ctx, bx + 2, cy + 6, colW - 4, chartCardH - 34, 5);
+          ctx.fillStyle = PDF_C.peachSoft;
+          ctx.fill();
+        }
+        const ih = Math.max(2, Math.round((x.incTotal / maxV) * maxBarH));
+        const eh = Math.max(2, Math.round((x.expTotal / maxV) * maxBarH));
+        const midX = bx + colW / 2;
 
-              <div class="pdf-card">
-                <div class="pdf-card-head"><span>固定費</span></div>
-                <div class="pdf-card-sub" style="display:flex;justify-content:space-between;">
-                  <span>項目</span><span>金額</span>
-                </div>
-                ${fixedRowsHtml}
-                <div class="pdf-total-bar tabular">
-                  <span>固定費合計</span>
-                  <span>${fmtYen(s.fixTotal)}</span>
-                </div>
-              </div>
-            </div>
+        pdfRoundPath(ctx, midX - 11, baseY - ih, 9.5, ih, 2);
+        ctx.fillStyle = PDF_C.terra;
+        ctx.fill();
 
-            <div class="pdf-card">
-              <div class="pdf-card-head"><span>変動費（予算・金額・差額）</span></div>
-              <div class="pdf-card-sub pdf-row-4">
-                <div>項目</div>
-                <div style="text-align:right;">予算</div>
-                <div style="text-align:right;">金額</div>
-                <div style="text-align:right;">差額</div>
-              </div>
-              ${varRowsHtml}
-              <div class="pdf-total-bar pdf-row-4 tabular">
-                <div>合計</div>
-                <div style="text-align:right;">${fmtYen(s.varBudget)}</div>
-                <div style="text-align:right;">${fmtYen(s.varTotal)}</div>
-                <div style="text-align:right;" class="${varDiffTotal >= 0 ? 'text-green' : 'text-red'}">${varDiffTotalHtml}</div>
-              </div>
-            </div>
-          </div>
-        </div>
+        pdfRoundPath(ctx, midX + 1.5, baseY - eh, 9.5, eh, 2);
+        ctx.fillStyle = PDF_C.peach;
+        ctx.fill();
+        ctx.strokeStyle = PDF_C.terraLight;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
 
-        <div class="pdf-page pdf-page-break">
-          <div class="pdf-top-bar">
-            <div class="pdf-top-brand">
-              <span class="pdf-badge">2026</span>
-              <h1 class="pdf-title">セキュア家計簿｜2026年 年間分析</h1>
-            </div>
-            <div class="pdf-meta tabular">選択月：${m}月 ／ ${esc(dateStr)}</div>
-          </div>
+        ctx.fillStyle = isAct ? PDF_C.terraDark : PDF_C.muted;
+        ctx.font = pdfFont(9.5, 700);
+        ctx.textAlign = 'center';
+        ctx.fillText(`${x.m}月`, midX, baseY + 12);
+      });
+      pdfEndCard(ctx, lx, topY, lw, chartCardH);
 
-          <div class="pdf-card">
-            <div class="pdf-card-head"><span>2026年 年間サマリー</span></div>
-            <div class="pdf-sum-grid-4 tabular">
-              <div class="pdf-sum-cell">
-                <div class="pdf-sum-lbl">年間収入累計</div>
-                <div class="pdf-sum-val">${fmtYen(yInc)}</div>
-              </div>
-              <div class="pdf-sum-cell">
-                <div class="pdf-sum-lbl">年間支出累計</div>
-                <div class="pdf-sum-val">${fmtYen(yExp)}</div>
-              </div>
-              <div class="pdf-sum-cell hl">
-                <div class="pdf-sum-lbl">年間収支累計</div>
-                <div class="pdf-sum-val ${yBal >= 0 ? 'text-green' : 'text-red'}">${fmtSignedYen(yBal)}</div>
-              </div>
-              <div class="pdf-sum-cell">
-                <div class="pdf-sum-lbl">年間平均貯蓄率</div>
-                <div class="pdf-sum-val text-terra">${yRate.toFixed(1)}%</div>
-              </div>
-            </div>
-          </div>
+      // 左下：月別収支一覧表
+      const tblY = topY + chartCardH + 10;
+      const tblH = PDF_H - 22 - tblY;
+      cy = pdfBeginCard(ctx, lx, tblY, lw, tblH, '月別 収支一覧');
+      ctx.fillStyle = PDF_C.peach;
+      ctx.fillRect(lx, cy, lw, 19);
+      ctx.fillStyle = PDF_C.text;
+      ctx.font = pdfFont(9.5, 700);
+      ctx.textAlign = 'left'; ctx.fillText('月', lx + 10, cy + 9.5);
+      ctx.textAlign = 'right';
+      ctx.fillText('収入', lx + 150, cy + 9.5);
+      ctx.fillText('支出', lx + 252, cy + 9.5);
+      ctx.fillText('収支', lx + 362, cy + 9.5);
+      ctx.fillText('貯蓄率', lx + lw - 10, cy + 9.5);
+      cy += 19;
 
-          <div class="pdf-cols-annual">
-            <div class="pdf-col-stack">
-              <div class="pdf-card">
-                <div class="pdf-card-head">
-                  <span>月別 収入・支出比較</span>
-                  <span style="font-size:9.5px;">■ 収入（茶） ／ ■ 支出（桃）</span>
-                </div>
-                <div style="padding:8px 10px 4px;">
-                  ${buildAnnualSvgChart(annualList, m)}
-                </div>
-              </div>
+      const tRowH = (tblY + tblH - cy) / 12;
+      annualList.forEach(x => {
+        if (x.m === m) {
+          ctx.fillStyle = PDF_C.peachSoft;
+          ctx.fillRect(lx, cy, lw, tRowH);
+        }
+        const midY = cy + tRowH / 2;
+        ctx.font = pdfFont(9.5, 700);
+        ctx.fillStyle = PDF_C.text;
+        ctx.textAlign = 'left'; ctx.fillText(`${x.m}月`, lx + 10, midY);
 
-              <div class="pdf-card">
-                <div class="pdf-card-head"><span>月別 収支一覧</span></div>
-                <table class="pdf-mini-table">
-                  <thead>
-                    <tr><th>月</th><th>収入</th><th>支出</th><th>収支</th><th>貯蓄率</th></tr>
-                  </thead>
-                  <tbody>${annualTableRows}</tbody>
-                </table>
-              </div>
-            </div>
+        ctx.textAlign = 'right';
+        ctx.font = pdfFont(9.5, 600);
+        ctx.fillText(fmtYen(x.incTotal), lx + 150, midY);
+        ctx.fillText(fmtYen(x.expTotal), lx + 252, midY);
 
-            <div class="pdf-card">
-              <div class="pdf-card-head"><span>費目別 支出割合（2026年累計）</span></div>
-              <div style="padding:9px 10px;">
-                ${bdHtml}
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
+        ctx.font = pdfFont(9.5, 800);
+        ctx.fillStyle = x.balance >= 0 ? PDF_C.green : PDF_C.red;
+        ctx.fillText(fmtSignedYen(x.balance), lx + 362, midY);
+
+        ctx.font = pdfFont(9.5, 700);
+        ctx.fillStyle = PDF_C.terraDark;
+        ctx.fillText(`${x.rate.toFixed(1)}%`, lx + lw - 10, midY);
+
+        ctx.strokeStyle = PDF_C.border;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath(); ctx.moveTo(lx, cy + tRowH); ctx.lineTo(lx + lw, cy + tRowH); ctx.stroke();
+        cy += tRowH;
+      });
+      pdfEndCard(ctx, lx, tblY, lw, tblH);
+
+      // 右：費目別支出割合（2026年累計）
+      const bdH = PDF_H - 22 - topY;
+      cy = pdfBeginCard(ctx, rx, topY, rw, bdH, '費目別 支出割合（2026年累計）');
+      const entries = Object.entries(bdMap).sort((a, b) => b[1] - a[1]);
+      const bdTot = entries.reduce((acc, [, a]) => acc + a, 0);
+      if (!entries.length) {
+        ctx.fillStyle = PDF_C.muted;
+        ctx.font = pdfFont(11, 600);
+        ctx.textAlign = 'center';
+        ctx.fillText('支出データがありません', rx + rw / 2, cy + 40);
+      } else {
+        const showList = entries.slice(0, 14);
+        const itemH = Math.min(28, (bdH - 35) / showList.length);
+        let by = cy + 10;
+        showList.forEach(([name, amt]) => {
+          const pct = bdTot > 0 ? (amt / bdTot) * 100 : 0;
+          ctx.fillStyle = PDF_C.text;
+          ctx.font = pdfFont(10, 700);
+          ctx.textAlign = 'left';
+          ctx.fillText(pdfTrunc(ctx, name, 150), rx + 10, by + 6);
+
+          ctx.textAlign = 'right';
+          ctx.font = pdfFont(10, 800);
+          ctx.fillText(`${fmtYen(amt)} (${pct.toFixed(1)}%)`, rx + rw - 10, by + 6);
+
+          pdfDrawBar(ctx, rx + 10, by + 15, rw - 20, 6, pct, name.startsWith('[固定]') ? PDF_C.terra : PDF_C.coral);
+          by += itemH;
+        });
+      }
+      pdfEndCard(ctx, rx, topY, rw, bdH);
+
+      return cv;
+    }
+
+    function dataUrlToBytes(dataUrl) {
+      const b64 = dataUrl.split(',')[1];
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function buildPdfFromCanvases(canvases) {
+      const enc = new TextEncoder();
+      const chunks = [];
+      let offset = 0;
+      const pushBytes = u8 => { chunks.push(u8); offset += u8.length; };
+      const pushStr = s => pushBytes(enc.encode(s));
+
+      pushBytes(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x34, 0x0A, 0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+
+      const totalObjs = 2 + canvases.length * 3;
+      const offsets = new Array(totalObjs + 1).fill(0);
+      const kids = canvases.map((_, i) => `${3 + i * 3} 0 R`).join(' ');
+
+      offsets[1] = offset;
+      pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+      offsets[2] = offset;
+      pushStr(`2 0 obj\n<< /Type /Pages /Kids [${kids}] /Count ${canvases.length} >>\nendobj\n`);
+
+      canvases.forEach((cv, i) => {
+        const pObj = 3 + i * 3;
+        const cObj = 4 + i * 3;
+        const imgObj = 5 + i * 3;
+        const jpg = dataUrlToBytes(cv.toDataURL('image/jpeg', 0.92));
+        const streamBytes = enc.encode(`q\n${PDF_W} 0 0 ${PDF_H} 0 0 cm\n/Im0 Do\nQ\n`);
+
+        offsets[pObj] = offset;
+        pushStr(`${pObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PDF_W} ${PDF_H}] /Resources << /ProcSet [/PDF /ImageC] /XObject << /Im0 ${imgObj} 0 R >> >> /Contents ${cObj} 0 R >>\nendobj\n`);
+
+        offsets[cObj] = offset;
+        pushStr(`${cObj} 0 obj\n<< /Length ${streamBytes.length} >>\nstream\n`);
+        pushBytes(streamBytes);
+        pushStr('\nendstream\nendobj\n');
+
+        offsets[imgObj] = offset;
+        pushStr(`${imgObj} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);
+        pushBytes(jpg);
+        pushStr('\nendstream\nendobj\n');
+      });
+
+      const xrefPos = offset;
+      pushStr(`xref\n0 ${totalObjs + 1}\n0000000000 65535 f \n`);
+      for (let id = 1; id <= totalObjs; id++) {
+        pushStr(`${String(offsets[id]).padStart(10, '0')} 00000 n \n`);
+      }
+      pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`);
+
+      const pdfBytes = new Uint8Array(offset);
+      let pos = 0;
+      for (const ch of chunks) { pdfBytes.set(ch, pos); pos += ch.length; }
+      return new Blob([pdfBytes], { type: 'application/pdf' });
     }
 
     function exportA4LandscapePDF() {
-      const root = document.getElementById('pdf-print-root');
-      if (!root) return;
-      root.innerHTML = buildA4ReportHTML();
+      try {
+        const m = state.activeMonth;
+        const filename = `2026年${String(m).padStart(2, '0')}月_家計簿レポート.pdf`;
+        const page1 = renderPdfPage1Canvas();
+        const page2 = renderPdfPage2Canvas();
+        const pdfBlob = buildPdfFromCanvases([page1, page2]);
+        const file = new File([pdfBlob], filename, { type: 'application/pdf' });
 
-      const prevTitle = document.title;
-      const mStr = String(state.activeMonth).padStart(2, '0');
-      document.title = `2026年${mStr}月_家計簿レポート`;
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({
+            files: [file],
+            title: `2026年${m}月 家計簿レポート`
+          }).then(() => {
+            showToast('PDFを出力しました');
+          }).catch(err => {
+            if (!err || err.name !== 'AbortError') {
+              const u = URL.createObjectURL(pdfBlob);
+              const a = document.createElement('a');
+              a.href = u; a.download = filename;
+              document.body.appendChild(a); a.click(); document.body.removeChild(a);
+              setTimeout(() => URL.revokeObjectURL(u), 5000);
+            }
+          });
+          return;
+        }
 
-      const restoreTitle = () => { document.title = prevTitle; };
-      window.addEventListener('afterprint', restoreTitle, { once: true });
-
-      requestAnimationFrame(() => {
-        window.print();
-        setTimeout(restoreTitle, 3000);
-      });
+        const u = URL.createObjectURL(pdfBlob);
+        const a = document.createElement('a');
+        a.href = u; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(u), 5000);
+        showToast('A4横PDFを保存しました');
+      } catch (e) {
+        showToast('PDFの作成に失敗しました');
+      }
     }
 
     // ==================== 起動処理 ====================
