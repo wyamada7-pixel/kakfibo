@@ -2726,10 +2726,10 @@
       });
     }
 
-    // ==================== A4横PDF直接生成（月間収支表＋支出明細一覧・自動改ページ・完全オフライン） ====================
+    // ==================== A4横PDF直接生成（月間収支表＋支出明細2列・最大100件1ページ自動縮小・完全オフライン） ====================
     const PDF_W = 842;
     const PDF_H = 595;
-    const PDF_SCALE = 2;
+    const PDF_SCALE = 3;
     const PDF_SAFE_BOTTOM = 562;
     const PDF_FONT = '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif';
     const PDF_C = {
@@ -2783,6 +2783,12 @@
       }
       if (cur) lines.push(cur);
       return lines;
+    }
+
+    function pdfShortDate(dateStr) {
+      const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) return `${m[2]}/${m[3]}`;
+      return String(dateStr || '').slice(0, 8);
     }
 
     function pdfCreateCanvas() {
@@ -2847,30 +2853,30 @@
       ctx.textAlign = 'left';
     }
 
-    function pdfBeginCard(ctx, x, y, w, h, title, rightText = '') {
+    function pdfBeginCard(ctx, x, y, w, h, title, rightText = '', headH = 24) {
       ctx.save();
       pdfRoundPath(ctx, x, y, w, h, 10);
       ctx.fillStyle = PDF_C.card;
       ctx.fill();
       ctx.clip();
 
-      const g = ctx.createLinearGradient(x, y, x, y + 24);
+      const g = ctx.createLinearGradient(x, y, x, y + headH);
       g.addColorStop(0, PDF_C.terraLight);
       g.addColorStop(1, PDF_C.terra);
       ctx.fillStyle = g;
-      ctx.fillRect(x, y, w, 24);
+      ctx.fillRect(x, y, w, headH);
 
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = pdfFont(11.5, 700);
+      ctx.font = pdfFont(headH <= 20 ? 10.5 : 11.5, 700);
       ctx.textAlign = 'left';
-      ctx.fillText(title, x + 10, y + 12.5);
+      ctx.fillText(title, x + 10, y + headH / 2 + 0.5);
 
       if (rightText) {
-        ctx.font = pdfFont(9.5, 700);
+        ctx.font = pdfFont(headH <= 20 ? 8.5 : 9.5, 700);
         ctx.textAlign = 'right';
-        ctx.fillText(rightText, x + w - 10, y + 12.5);
+        ctx.fillText(rightText, x + w - 10, y + headH / 2 + 0.5);
       }
-      return y + 24;
+      return y + headH;
     }
 
     function pdfEndCard(ctx, x, y, w, h) {
@@ -3182,175 +3188,261 @@
       const txs = [...md.txs].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
       const txTotal = txs.reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
 
-      const txX = 24, txY = 56, txW = 794;
-      const HEAD_H = 24;
-      const SUB_H = 20;
-      const TOT_H = 26;
-      const MAX_BODY_H = (PDF_SAFE_BOTTOM - txY) - (HEAD_H + SUB_H);
+      // 左右2列レイアウト（各列幅 397px × 2 = 794px ／ 1ページ最大100件：左50＋右50）
+      const txX = 24, txW = 794, colW = txW / 2;
+      const TX_SAFE_BOTTOM = 566;
+      const MAX_ITEMS_PER_PAGE = 100;
 
-      // カラム幅合計 = 88 + 66 + 130 + 390 + 120 = 794
-      const cDateX = txX + 12;
-      const cKindCenterX = txX + 88 + 33;
-      const cCatX = txX + 88 + 66 + 8;
-      const cMemoX = txX + 88 + 66 + 130 + 8;
-      const cAmtRightX = txX + txW - 12;
-      const MEMO_MAX_W = 374;
-
-      // 行高さの事前計測（2行折り返し対応）
       const mCv = document.createElement('canvas');
       const mCtx = mCv.getContext('2d');
-      mCtx.font = pdfFont(10, 600);
-      const measured = txs.map(t => {
-        const memoLines = pdfWrapLines(mCtx, t.memo || t.cat || '（メモなし）', MEMO_MAX_W, 2);
-        const rowH = memoLines.length > 1 ? 34 : 24;
-        return { t, memoLines, rowH };
-      });
+      mCtx.font = pdfFont(9, 600);
 
-      // ページ単位に安全分割
-      const chunks = [];
-      if (measured.length === 0) {
-        chunks.push({ rows: [], bodyH: 48, isLast: true });
-      } else {
-        let cur = [];
-        let curH = 0;
-        for (let i = 0; i < measured.length; i++) {
-          const r = measured[i];
-          const isLastItem = (i === measured.length - 1);
-          const needH = r.rowH + (isLastItem ? TOT_H : 0);
-          if (cur.length > 0 && curH + needH > MAX_BODY_H) {
-            chunks.push({ rows: cur, bodyH: curH, isLast: false });
-            cur = [r];
-            curH = r.rowH;
-          } else {
-            cur.push(r);
-            curH += r.rowH;
+      function buildStandardSpec(items, isLast) {
+        const txY = 54, headH = 24, subH = 18, totH = isLast ? 24 : 0;
+        const maxBodyH = (PDF_SAFE_BOTTOM - txY) - (headH + subH + totH);
+        const measured = items.map(t => {
+          const memoLines = pdfWrapLines(mCtx, t.memo || t.cat || '（メモなし）', 202, 2);
+          return { t, memoLines, rowH: memoLines.length > 1 ? 28 : 19 };
+        });
+        const totalH = measured.reduce((acc, r) => acc + r.rowH, 0);
+        if (totalH > maxBodyH * 2) return null;
+
+        let bestK = -1, bestMax = Infinity, accLeft = 0;
+        for (let k = 1; k <= measured.length; k++) {
+          accLeft += measured[k - 1].rowH;
+          const accRight = totalH - accLeft;
+          if (accLeft <= maxBodyH && accRight <= maxBodyH) {
+            const mx = Math.max(accLeft, accRight);
+            if (mx < bestMax) { bestMax = mx; bestK = k; }
           }
         }
-        if (cur.length > 0) {
-          if (curH + TOT_H > MAX_BODY_H && cur.length > 1) {
-            const lastRow = cur.pop();
-            chunks.push({ rows: cur, bodyH: curH - lastRow.rowH, isLast: false });
-            chunks.push({ rows: [lastRow], bodyH: lastRow.rowH, isLast: true });
+        if (bestK === -1) return null;
+
+        return {
+          mode: 'standard',
+          txY, headH, subH, totH,
+          hasTot: isLast,
+          left: measured.slice(0, bestK),
+          right: measured.slice(bestK),
+          bodyH: bestMax,
+          rowH: 19,
+          dFont: 8.5, bFont: 7.5, tFont: 9, aFont: 9.5,
+          badgeH: 13, badgeXOff: 44, badgeW: 64, badgeCenterOff: 76,
+          dateXOff: 8, memoXOff: 114, memoMaxW: 202, amtRightOff: 8,
+          subFont: 8.5, totFontL: 10.5, totFontR: 11
+        };
+      }
+
+      function buildAutoFitSpec(items, isLast) {
+        const rowsPerSide = Math.ceil(items.length / 2);
+        const compactChrome = rowsPerSide > 35;
+        const txY = compactChrome ? 51 : 52;
+        const headH = compactChrome ? 20 : 22;
+        const subH = compactChrome ? 15 : 16;
+        const totH = isLast ? (compactChrome ? 19 : 22) : 0;
+        const availBody = (TX_SAFE_BOTTOM - txY) - (headH + subH + totH);
+        const rowH = Math.min(18.5, Math.floor((availBody / Math.max(1, rowsPerSide)) * 10) / 10);
+
+        const tFont = +Math.max(6.5, Math.min(9.0, rowH * 0.68)).toFixed(1);
+        const dFont = +Math.max(6.2, Math.min(8.5, rowH * 0.63)).toFixed(1);
+        const aFont = +Math.max(6.6, Math.min(9.5, rowH * 0.70)).toFixed(1);
+        const badgeH = +Math.max(7.2, Math.min(13.0, rowH - 1.8)).toFixed(1);
+        const bFont = +Math.max(5.5, Math.min(7.5, badgeH * 0.68)).toFixed(1);
+        const isDense = rowH < 16;
+
+        const rows = items.map(t => ({
+          t,
+          memoLines: [String(t.memo || t.cat || '（メモなし）').replace(/\r?\n/g, ' ').trim()],
+          rowH
+        }));
+
+        return {
+          mode: 'autofit',
+          txY, headH, subH, totH,
+          hasTot: isLast,
+          left: rows.slice(0, rowsPerSide),
+          right: rows.slice(rowsPerSide),
+          bodyH: rowsPerSide * rowH,
+          rowH,
+          dFont, bFont, tFont, aFont,
+          badgeH,
+          badgeXOff: isDense ? 38 : 44,
+          badgeW: isDense ? 54 : 64,
+          badgeCenterOff: isDense ? 65 : 76,
+          dateXOff: isDense ? 7 : 8,
+          memoXOff: isDense ? 98 : 114,
+          memoMaxW: isDense ? 220 : 202,
+          amtRightOff: isDense ? 7 : 8,
+          subFont: compactChrome ? 7.5 : 8.2,
+          totFontL: compactChrome ? 9.5 : 10,
+          totFontR: compactChrome ? 10 : 10.5
+        };
+      }
+
+      const pageSpecs = [];
+      if (txs.length === 0) {
+        pageSpecs.push({
+          mode: 'empty',
+          txY: 54, headH: 24, subH: 18, totH: 0,
+          hasTot: false,
+          left: [], right: [], bodyH: 48,
+          badgeCenterOff: 76, dateXOff: 8, memoXOff: 114, amtRightOff: 8,
+          subFont: 8.5
+        });
+      } else {
+        let idx = 0;
+        while (idx < txs.length) {
+          const rem = txs.length - idx;
+          if (rem <= MAX_ITEMS_PER_PAGE) {
+            const chunk = txs.slice(idx);
+            const std = chunk.length <= 46 ? buildStandardSpec(chunk, true) : null;
+            pageSpecs.push(std || buildAutoFitSpec(chunk, true));
+            break;
           } else {
-            chunks.push({ rows: cur, bodyH: curH, isLast: true });
+            const chunk = txs.slice(idx, idx + MAX_ITEMS_PER_PAGE);
+            pageSpecs.push(buildAutoFitSpec(chunk, false));
+            idx += MAX_ITEMS_PER_PAGE;
           }
         }
       }
 
+      function drawColSubHeader(ctx, baseX, y, spec) {
+        ctx.fillStyle = PDF_C.peach;
+        ctx.fillRect(baseX, y, colW, spec.subH);
+        ctx.fillStyle = PDF_C.text;
+        ctx.font = pdfFont(spec.subFont, 700);
+        const sy = y + spec.subH / 2 + 0.3;
+        ctx.textAlign = 'left';
+        ctx.fillText('日付', baseX + spec.dateXOff, sy);
+        ctx.fillText('店名・メモ', baseX + spec.memoXOff, sy);
+        ctx.textAlign = 'center';
+        ctx.fillText('費目', baseX + spec.badgeCenterOff, sy);
+        ctx.textAlign = 'right';
+        ctx.fillText('金額', baseX + colW - spec.amtRightOff, sy);
+      }
+
+      function drawColRows(ctx, baseX, startY, rows, spec) {
+        let cy = startY;
+        const bHalf = spec.badgeH / 2;
+        const thinLine = spec.rowH < 12;
+        rows.forEach((row, rIdx) => {
+          const { t, memoLines, rowH } = row;
+          if (rIdx % 2 === 1) {
+            ctx.fillStyle = '#FFFDFB';
+            ctx.fillRect(baseX, cy, colW, rowH);
+          }
+
+          const midY = cy + rowH / 2;
+
+          // 日付（MM/DD）
+          ctx.fillStyle = PDF_C.muted;
+          ctx.font = pdfFont(spec.dFont, 600);
+          ctx.textAlign = 'left';
+          ctx.fillText(pdfShortDate(t.date), baseX + spec.dateXOff, midY + 0.2);
+
+          // 費目バッジ（変動費＝桃 / 固定費＝灰）
+          const isFixed = t.kind === 'fixed';
+          pdfRoundPath(ctx, baseX + spec.badgeXOff, midY - bHalf, spec.badgeW, spec.badgeH, bHalf);
+          ctx.fillStyle = isFixed ? PDF_C.bg : PDF_C.peachSoft;
+          ctx.fill();
+          if (isFixed) {
+            ctx.strokeStyle = PDF_C.border;
+            ctx.lineWidth = thinLine ? 0.5 : 0.7;
+            ctx.stroke();
+          }
+          ctx.fillStyle = isFixed ? PDF_C.muted : PDF_C.terraDark;
+          ctx.font = pdfFont(spec.bFont, 700);
+          ctx.textAlign = 'center';
+          ctx.fillText(pdfTrunc(ctx, t.cat || '未分類', spec.badgeW - 5), baseX + spec.badgeCenterOff, midY + 0.3);
+
+          // 店名・メモ（標準モード最大2行 / 縮小モード1行省略）
+          ctx.fillStyle = PDF_C.text;
+          ctx.font = pdfFont(spec.tFont, 600);
+          ctx.textAlign = 'left';
+          if (spec.mode === 'standard' && memoLines.length > 1) {
+            ctx.fillText(memoLines[0], baseX + spec.memoXOff, cy + 9.5);
+            ctx.fillText(memoLines[1], baseX + spec.memoXOff, cy + 19.5);
+          } else {
+            ctx.fillText(pdfTrunc(ctx, memoLines[0], spec.memoMaxW), baseX + spec.memoXOff, midY + 0.2);
+          }
+
+          // 金額
+          ctx.fillStyle = PDF_C.text;
+          ctx.font = pdfFont(spec.aFont, 800);
+          ctx.textAlign = 'right';
+          ctx.fillText(fmtYen(t.amount), baseX + colW - spec.amtRightOff, midY + 0.2);
+
+          // 行区切り線
+          ctx.strokeStyle = PDF_C.border;
+          ctx.lineWidth = thinLine ? 0.45 : 0.6;
+          ctx.beginPath();
+          ctx.moveTo(baseX, cy + rowH);
+          ctx.lineTo(baseX + colW, cy + rowH);
+          ctx.stroke();
+
+          cy += rowH;
+        });
+      }
+
       const pages = [];
-      chunks.forEach((ch, ci) => {
+      pageSpecs.forEach((spec, pi) => {
         const p = pdfCreateCanvas();
         const ctx = p.ctx;
-        const topTitle = ci === 0
+        const topTitle = pi === 0
           ? `セキュア家計簿｜2026年${m}月 支出明細一覧`
           : `セキュア家計簿｜2026年${m}月 支出明細一覧（続き）`;
         pdfDrawTopBar(ctx, topTitle, dateStr);
 
-        const cardH = HEAD_H + SUB_H + ch.bodyH + (ch.isLast && measured.length > 0 ? TOT_H : 0);
-        const cardTitle = ci === 0 ? `2026年${m}月 支出明細` : `2026年${m}月 支出明細（続き）`;
-        const rightMeta = `全 ${txs.length} 件 ／ 明細合計 ${fmtYen(txTotal)}`;
+        const cardH = spec.headH + spec.subH + spec.bodyH + (spec.hasTot ? spec.totH : 0);
+        const cardTitle = pi === 0 ? `2026年${m}月 支出明細一覧` : `2026年${m}月 支出明細一覧（続き）`;
+        const rightMeta = `■ 変動費（桃） ■ 固定費（灰） ／ 全 ${txs.length} 件・明細合計 ${fmtYen(txTotal)}`;
 
-        let cy = pdfBeginCard(ctx, txX, txY, txW, cardH, cardTitle, rightMeta);
+        const subY = pdfBeginCard(ctx, txX, spec.txY, txW, cardH, cardTitle, rightMeta, spec.headH);
+        drawColSubHeader(ctx, txX, subY, spec);
+        drawColSubHeader(ctx, txX + colW, subY, spec);
 
-        // 列見出し
-        ctx.fillStyle = PDF_C.peach;
-        ctx.fillRect(txX, cy, txW, SUB_H);
-        ctx.fillStyle = PDF_C.text;
-        ctx.font = pdfFont(9.5, 700);
-        ctx.textAlign = 'left';
-        ctx.fillText('日付', cDateX, cy + SUB_H / 2);
-        ctx.fillText('費目', cCatX, cy + SUB_H / 2);
-        ctx.fillText('店名・メモ', cMemoX, cy + SUB_H / 2);
-        ctx.textAlign = 'center';
-        ctx.fillText('区分', cKindCenterX, cy + SUB_H / 2);
-        ctx.textAlign = 'right';
-        ctx.fillText('金額', cAmtRightX, cy + SUB_H / 2);
-        cy += SUB_H;
-
-        if (measured.length === 0) {
+        const bodyY = subY + spec.subH;
+        if (spec.mode === 'empty') {
           ctx.fillStyle = PDF_C.muted;
           ctx.font = pdfFont(11, 600);
           ctx.textAlign = 'center';
-          ctx.fillText('この月の支出明細はまだ登録されていません', txX + txW / 2, cy + ch.bodyH / 2);
+          ctx.fillText('この月の支出明細はまだ登録されていません', txX + txW / 2, bodyY + spec.bodyH / 2);
           ctx.textAlign = 'left';
         } else {
-          ch.rows.forEach((row, idx) => {
-            const { t, memoLines, rowH } = row;
-            if (idx % 2 === 1) {
-              ctx.fillStyle = '#FFFDFB';
-              ctx.fillRect(txX, cy, txW, rowH);
-            }
+          drawColRows(ctx, txX, bodyY, spec.left, spec);
+          drawColRows(ctx, txX + colW, bodyY, spec.right, spec);
 
-            const midY = cy + rowH / 2;
+          // 中央の縦区切り線
+          ctx.strokeStyle = PDF_C.borderStrong;
+          ctx.lineWidth = spec.rowH < 12 ? 0.8 : 1.2;
+          ctx.beginPath();
+          ctx.moveTo(txX + colW, subY);
+          ctx.lineTo(txX + colW, bodyY + spec.bodyH);
+          ctx.stroke();
 
-            // 日付
-            ctx.fillStyle = PDF_C.muted;
-            ctx.font = pdfFont(9.5, 600);
-            ctx.textAlign = 'left';
-            ctx.fillText(String(t.date || ''), cDateX, midY);
-
-            // 区分バッジ
-            const isFixed = t.kind === 'fixed';
-            pdfRoundPath(ctx, cKindCenterX - 24, midY - 8, 48, 16, 8);
-            ctx.fillStyle = isFixed ? PDF_C.bg : PDF_C.peachSoft;
-            ctx.fill();
-            if (isFixed) {
-              ctx.strokeStyle = PDF_C.border;
-              ctx.lineWidth = 0.8;
-              ctx.stroke();
-            }
-            ctx.fillStyle = isFixed ? PDF_C.muted : PDF_C.terraDark;
-            ctx.font = pdfFont(8.5, 700);
-            ctx.textAlign = 'center';
-            ctx.fillText(isFixed ? '固定費' : '変動費', cKindCenterX, midY + 0.5);
-
-            // 費目
-            ctx.fillStyle = PDF_C.text;
-            ctx.font = pdfFont(10, 700);
-            ctx.textAlign = 'left';
-            ctx.fillText(pdfTrunc(ctx, t.cat || '未分類', 118), cCatX, midY);
-
-            // 店名・メモ（最大2行）
-            ctx.fillStyle = PDF_C.text;
-            ctx.font = pdfFont(10, 600);
-            if (memoLines.length === 1) {
-              ctx.fillText(memoLines[0], cMemoX, midY);
-            } else {
-              ctx.fillText(memoLines[0], cMemoX, cy + 11.5);
-              ctx.fillText(memoLines[1], cMemoX, cy + 23.5);
-            }
-
-            // 金額
-            ctx.fillStyle = PDF_C.text;
-            ctx.font = pdfFont(10.5, 800);
-            ctx.textAlign = 'right';
-            ctx.fillText(fmtYen(t.amount), cAmtRightX, midY);
-
-            // 区切り線
-            ctx.strokeStyle = PDF_C.border;
-            ctx.lineWidth = 0.7;
+          if (spec.hasTot) {
+            const totY = bodyY + spec.bodyH;
+            ctx.fillStyle = PDF_C.peachSoft;
+            ctx.fillRect(txX, totY, txW, spec.totH);
+            ctx.strokeStyle = PDF_C.borderStrong;
+            ctx.lineWidth = 1;
             ctx.beginPath();
-            ctx.moveTo(txX, cy + rowH);
-            ctx.lineTo(txX + txW, cy + rowH);
+            ctx.moveTo(txX, totY);
+            ctx.lineTo(txX + txW, totY);
             ctx.stroke();
 
-            cy += rowH;
-          });
-
-          if (ch.isLast) {
-            ctx.fillStyle = PDF_C.peachSoft;
-            ctx.fillRect(txX, cy, txW, TOT_H);
             ctx.fillStyle = PDF_C.text;
-            ctx.font = pdfFont(11, 800);
+            ctx.font = pdfFont(spec.totFontL, 800);
             ctx.textAlign = 'left';
-            ctx.fillText(`支出明細 合計（${txs.length}件）`, cDateX, cy + TOT_H / 2);
-            ctx.font = pdfFont(11.5, 800);
+            ctx.fillText(`支出明細 合計（${txs.length}件）`, txX + 12, totY + spec.totH / 2 + 0.3);
+            ctx.font = pdfFont(spec.totFontR, 800);
             ctx.textAlign = 'right';
-            ctx.fillText(fmtYen(txTotal), cAmtRightX, cy + TOT_H / 2);
+            ctx.fillText(fmtYen(txTotal), txX + txW - 12, totY + spec.totH / 2 + 0.3);
+            ctx.textAlign = 'left';
           }
         }
 
-        pdfEndCard(ctx, txX, txY, txW, cardH);
+        pdfEndCard(ctx, txX, spec.txY, txW, cardH);
         pages.push(p);
       });
 
